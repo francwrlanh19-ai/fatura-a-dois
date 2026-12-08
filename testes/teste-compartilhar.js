@@ -137,6 +137,31 @@ async function chave(pg, tok, re) {
     await ele.click('[data-act="aba"][data-aba="graficos"]');
     await ele.waitForSelector('#graficos:not(.hidden)');
     ok((await ele.$eval('#nuvem', (e) => e.classList.contains('hidden'))) && (await ele.$$eval('#graficos .card', (c) => c.length)) >= 2, 'gráficos abrem para quem só vê');
+    // aba Compras: lista das mais novas, com o dono de cada uma
+    await ele.click('[data-act="aba"][data-aba="compras"]');
+    await ele.waitForSelector('#compras:not(.hidden) .compra');
+    const datas = await ele.$$eval('#compras .compra .ln-meta', (els) => els.map((e) => e.textContent.slice(0, 5)));
+    const ord = datas.map((d) => d.split('/').reverse().join(''));
+    ok(ord.length > 1 && ord.every((d, j) => !j || ord[j - 1] >= d), 'Compras: as mais novas primeiro (' + datas.slice(0, 4).join(', ') + '…)');
+    const nCompras = await ele.$$eval('#compras .compra', (e) => e.length);
+    ok(await ele.$$eval('#compras .compra', (els) => els.every((li) => li.querySelector('.dest .chip'))), 'Compras: cada compra mostra de quem é (ou "Sem dono")');
+    ok(await ele.$eval('#semdono', (e) => e.classList.contains('hidden')) && await ele.$eval('#nuvem', (e) => e.classList.contains('hidden')), 'Compras: só a lista aparece');
+    ok(/pela regra “uber”/.test(await ele.$eval('#compras .compra:has-text("Uber")', (e) => e.textContent)), 'Compras: mostra que a compra foi separada pela regra');
+    ok(/escolhida à mão/.test(await ele.$eval('#compras .compra:has-text("Parcela 2/5")', (e) => e.textContent)), 'Compras: mostra que a compra foi escolhida à mão');
+    await ele.click('#compras .fchip[data-f="sem"]');
+    const nSem = await ele.$$eval('#compras .compra', (e) => e.length);
+    ok(nSem < nCompras && await ele.$$eval('#compras .compra .chip', (els) => els.every((c) => c.textContent === 'Sem dono')), `Compras: filtro "Sem dono" (${nSem} de ${nCompras})`);
+    await ele.click('#compras .fchip[data-f="todas"]');
+    const umaDesc = await ele.$eval('#compras .compra:last-child .ln-desc', (e) => e.textContent);
+    await ele.fill('#busca-compras', umaDesc.slice(0, 5).toLowerCase());
+    ok(await ele.$$eval('#compras .compra .ln-desc', (els, q) => els.length >= 1 && els.every((e) => e.textContent.toLowerCase().includes(q)), umaDesc.slice(0, 5).toLowerCase()), 'Compras: procurar pelo nome');
+    ok(await ele.evaluate(() => document.activeElement && document.activeElement.id === 'busca-compras'), 'Compras: o campo de busca não perde o foco ao digitar');
+    ok(await ele.$$eval('#compras .cp-linha', (els) => els.every((b) => b.disabled)), 'Compras: quem só vê não troca o dono');
+    await ele.fill('#busca-compras', '');
+    await ele.screenshot({ path: DIR + '/tela-compras.png', fullPage: true });
+    await ele.goBack();
+    await ele.waitForSelector('#graficos:not(.hidden)');
+    ok(true, 'Compras: botão voltar volta para a aba anterior');
     await ele.click('[data-act="aba"][data-aba="separar"]');
     await ele.waitForSelector('#semdono:not(.hidden)');
 
@@ -157,6 +182,24 @@ async function chave(pg, tok, re) {
     ok(!(await ela.content()).includes(TOK_BOM), 'a chave não fica escrita na tela');
     await abrirNuvem(ela);
     await ela.screenshot({ path: DIR + '/tela-edita.png', fullPage: true });
+
+    // Compras: quem edita troca o dono tocando na compra
+    await ela.click('[data-act="aba"][data-aba="compras"]');
+    await ela.waitForSelector('#compras .compra');
+    await ela.click('#compras .fchip[data-f="sem"]');
+    const nSemAntes = await ela.$$eval('#compras .compra', (e) => e.length);
+    await ela.click('#compras .compra:first-child .cp-linha');
+    await ela.waitForSelector('#compras .compra.aberta .pbtn');
+    let antesC = R.puts;
+    await ela.click('#compras .compra.aberta .pbtn[data-dono="ele"]');
+    ok(await esperarSubir(ela, antesC), 'Compras: trocar o dono por ali sobe para o GitHub');
+    ok((await ela.$$eval('#compras .compra', (e) => e.length)) === nSemAntes - 1, 'Compras: a compra sai do filtro "Sem dono"');
+    await ela.screenshot({ path: DIR + '/tela-compras-edita.png', fullPage: true });
+    antesC = R.puts;
+    await ela.click('[data-act="desfazer"], #desfazer .dz-btn');
+    ok(await esperarSubir(ela, antesC), 'Compras: desfazer volta a compra para "Sem dono"');
+    await ela.click('[data-act="aba"][data-aba="separar"]');
+    await ela.waitForSelector('#semdono:not(.hidden)');
 
     // 3) Ela separa uma compra: sobe para o GitHub
     let antes = R.puts;

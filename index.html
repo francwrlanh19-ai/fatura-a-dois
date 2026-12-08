@@ -231,6 +231,29 @@ html.celular {
 .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 20px; text-align: center; color: var(--muted); }
 .drop.over { border-color: var(--accent); color: var(--ink); }
 label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+#compras { gap: 10px; }
+#compras input[type="search"] { width: 100%; font: 16px/1.3 var(--font-b); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px; }
+#compras input[type="search"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cp-origem { font-size: 12.5px; color: var(--muted); }
+.cp-alerta { font-size: 12.5px; font-weight: 700; color: var(--bad, #B42318); }
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtros::-webkit-scrollbar { display: none; }
+.fchip { flex: none; font: 600 14px/1 var(--font-b); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px;
+  padding: 10px 14px; min-height: 40px; cursor: pointer; white-space: nowrap; border-left: 4px solid var(--pc, var(--line)); }
+.fchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cp-total { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); margin: 0; }
+.cp-total b { color: var(--ink); }
+.compras-ul { list-style: none; margin: 0; padding: 0; }
+.compra { border-top: 1px solid var(--line); padding: 4px 0 8px; display: grid; gap: 8px; }
+.compra:first-child { border-top: 0; }
+.cp-linha { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 0 0; cursor: pointer; width: 100%; }
+.cp-linha:disabled { cursor: default; }
+.cp-linha:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.cp-info { display: grid; gap: 3px; min-width: 0; }
+.cp-val { display: grid; justify-items: end; gap: 2px; }
+.dest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.chip.sem-dono { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+.compra.aberta { background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
 .hidden { display: none !important; }
 footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 .tabs { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; justify-self: start; }
@@ -304,6 +327,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 
   <nav id="abas" class="tabs hidden" aria-label="Telas do app">
     <button type="button" class="tab" data-act="aba" data-aba="separar" aria-pressed="true">Separar</button>
+    <button type="button" class="tab" data-act="aba" data-aba="compras" aria-pressed="false">Compras</button>
     <button type="button" class="tab" data-act="aba" data-aba="graficos" aria-pressed="false">Gráficos</button>
   </nav>
   <section id="aviso" class="card notice hidden" role="status"></section>
@@ -321,6 +345,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 
   <section id="resumo" class="hidden" aria-label="Resumo da fatura"></section>
   <section id="graficos" class="hidden" aria-label="Gráficos"></section>
+  <section id="compras" class="card hidden" aria-label="Últimas compras"></section>
   <section id="semdono" class="card hidden"></section>
   <section id="separadas" class="card hidden"></section>
   <section id="pagamentos" class="card hidden"></section>
@@ -361,7 +386,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     carregou: { faturas: false, regras: false }, lento: false, aiBusy: false, aiMsg: "",
     upload: null, uploadErro: "", erroEscrita: "", abrirDiv: null, copiado: null, textoCopia: null, removendo: null,
     podeEscrever: null, souDono: null, salvandoUpload: false, uploadTitulo: "", soLeitura: false,
-    view: location.hash === "#graficos" ? "graficos" : "separar", pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
+    view: ({ "#graficos": "graficos", "#compras": "compras" }[location.hash] || "separar"), filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
   };
 
   // ---------- texto ----------
@@ -1060,13 +1085,16 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const naGraf = S.view === "graficos";
     $("#abas").classList.toggle("hidden", !f);
     for (const b of document.querySelectorAll("#abas .tab")) b.setAttribute("aria-pressed", String(b.dataset.aba === S.view));
-    $("#resumo").classList.toggle("hidden", !f);
-    for (const id of ["#semdono", "#separadas", "#pagamentos"]) $(id).classList.toggle("hidden", !f || naGraf);
+    const naCompras = S.view === "compras";
+    $("#resumo").classList.toggle("hidden", !f || naCompras);
+    for (const id of ["#semdono", "#separadas", "#pagamentos"]) $(id).classList.toggle("hidden", !f || naGraf || naCompras);
     $("#graficos").classList.toggle("hidden", !f || !naGraf);
+    $("#compras").classList.toggle("hidden", !f || !naCompras);
     esconderTip();
     if (!f) { desenharAjustes(); desenharNuvem(); return; }
     const fid = S.atual; const t = totais(f);
     if (naGraf) renderGraficos(f, t);
+    if (naCompras) { renderCompras(fid, f); desenharAjustes(); desenharNuvem(); return; }
 
     // resumo
     const tiles = S.pessoas.map((p) => {
@@ -1141,7 +1169,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   function desenharAjustes() {
     const aj = $("#ajustes");
-    const mostrar = !!S.db && !S.readOnly && S.view !== "graficos" && (S.carregou.regras || S.faturas.size > 0);
+    const mostrar = !!S.db && !S.readOnly && S.view === "separar" && (S.carregou.regras || S.faturas.size > 0);
     aj.classList.toggle("hidden", !mostrar);
     if (!mostrar) return;
     const regras = [...S.regras.values()].sort((a, b) => a.padrao.localeCompare(b.padrao));
@@ -1600,7 +1628,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   }
   function desenharNuvem() {
     const el = $("#nuvem");
-    const mostrar = !!S.db && S.view !== "graficos" && (NV.ativo ? NV.pronto : S.carregou.faturas);
+    const mostrar = !!S.db && S.view === "separar" && (NV.ativo ? NV.pronto : S.carregou.faturas);
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { NV.assinatura = ""; return; }
     const pend = nPend();
@@ -1799,6 +1827,81 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         h("tbody", null, linhas.map((l) => h("tr", null, l.map((c, i) => h("td", { class: i ? "n" : null, text: c }))))))));
   }
 
+  // ---------- Compras: lista das últimas compras e de quem é cada uma ----------
+  function semAcento(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  // Por que a compra está com essa pessoa, e se a regra de hoje diria outra coisa (para achar regra errada).
+  function origemCompra(l) {
+    if (!temDono(l)) return { txt: "", alerta: "" };
+    const r = regraPara(l.desc);
+    const txt = l.via === "regra" ? (r ? `pela regra “${r.padrao}”` : "por uma regra que não existe mais")
+      : l.via === "parcela" ? "parcela seguinte de uma compra já separada"
+      : l.via === "ia" ? "sugestão aceita" : l.via === "importado" ? "veio do backup" : "escolhida à mão";
+    const igual = r && r.dono === l.dono && (r.dono !== "dividir" || JSON.stringify(divisaoDe(r)) === JSON.stringify(divisaoDe(l)));
+    const alerta = r && !igual ? `A regra “${r.padrao}” diz ${rotuloDono(r)}` : "";
+    return { txt, alerta };
+  }
+  function comprasFiltradas(f) {
+    const fl = S.filtroCompras, q = semAcento(S.buscaCompras).trim();
+    return f.linhas.filter((l) => {
+      if (l.tipo !== "compra") return false;
+      if (q && !semAcento(l.desc).includes(q)) return false;
+      if (fl === "todas") return true;
+      if (fl === "sem") return !temDono(l);
+      if (fl === "dividir") return l.dono === "dividir" && !!divisaoDe(l);
+      if (fl === "conferir") return !!origemCompra(l).alerta;
+      return partesDe(l).some((x) => x.pid === fl);
+    }).sort((a, b) => (a.data > b.data ? -1 : a.data < b.data ? 1 : b.i - a.i));
+  }
+  function renderCompras(fid, f) {
+    if (S.filtroCompras !== "todas" && !["sem", "dividir", "conferir"].includes(S.filtroCompras) && !pessoa(S.filtroCompras)) S.filtroCompras = "todas";
+    const compras = f.linhas.filter((l) => l.tipo === "compra");
+    const conta = (fl) => { const v = S.filtroCompras; S.filtroCompras = fl; const n = comprasFiltradas({ linhas: compras }).length; S.filtroCompras = v; return n; };
+    const filtro = (fl, rot, st) => h("button", { type: "button", class: "fchip", style: st || null, "data-act": "filtro-compras", "data-f": fl,
+      "aria-pressed": String(S.filtroCompras === fl), text: `${rot} (${conta(fl)})` });
+    const el = $("#compras");
+    const jaTinha = el.querySelector("#busca-compras");
+    const foco = jaTinha && document.activeElement === jaTinha;
+    fill(el,
+      h("div", { class: "row-between" }, h("h2", { text: "Últimas compras" }), h("span", { class: "muted small", text: f.rotulo || fid })),
+      h("p", { class: "muted small", text: "As mais novas primeiro, com de quem é cada uma e por quê (regra, parcela ou escolha à mão)." + (S.readOnly ? "" : " Toque numa compra para trocar o dono.") }),
+      h("input", { type: "search", id: "busca-compras", value: S.buscaCompras, placeholder: "Procurar compra (ex.: uber, ifood)", "aria-label": "Procurar compra", autocomplete: "off", enterkeyhint: "search" }),
+      h("div", { class: "filtros", role: "group", "aria-label": "Mostrar compras de" },
+        filtro("todas", "Todas"),
+        S.pessoas.map((p) => filtro(p.id, p.nome, estilo(p.id))),
+        filtro("dividir", "Divididas", estilo("dividir")),
+        filtro("sem", "Sem dono", estilo("?")),
+        conta("conferir") ? filtro("conferir", "⚠ Diferente da regra") : null),
+      h("div", { id: "compras-lista" }));
+    if (foco) { const i = $("#busca-compras"); i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) { /* ignora */ } }
+    desenharListaCompras();
+  }
+  function desenharListaCompras() {
+    const el = $("#compras-lista"); if (!el) return;
+    const fid = S.atual, f = fid ? S.faturas.get(fid) : null; if (!f) return;
+    const ls = comprasFiltradas(f), fl = S.filtroCompras, ehPessoa = !!pessoa(fl);
+    const soma = ls.reduce((a, l) => a + (ehPessoa ? (partesDe(l).find((x) => x.pid === fl) || { v: 0 }).v : l.valor), 0);
+    const mostra = ls.slice(0, S.limiteCompras);
+    const itens = mostra.map((l) => {
+      const k = fid + ":" + l.i, aberta = S.compraAberta === k && !S.readOnly, org = origemCompra(l);
+      let destino;
+      if (l.dono === "dividir" && divisaoDe(l)) destino = h("span", { class: "dest" }, partesDivisao(l).map((q) => h("span", { class: "chip", style: estilo(q.pid), text: `${nome(q.pid)} ${fmt(q.v)}` })));
+      else if (pessoa(l.dono)) destino = h("span", { class: "dest" }, h("span", { class: "chip", style: estilo(l.dono), text: nome(l.dono) }));
+      else destino = h("span", { class: "dest" }, h("span", { class: "chip sem-dono", text: "Sem dono" }));
+      const minha = ehPessoa && l.dono === "dividir" ? (partesDe(l).find((x) => x.pid === fl) || {}).v : null;
+      const li = h("li", { class: "compra" + (aberta ? " aberta" : "") },
+        h("button", { type: "button", class: "cp-linha", "data-act": "abrir-compra", "data-k": k, disabled: S.readOnly, "aria-expanded": String(aberta) },
+          h("span", { class: "cp-info" }, h("span", { class: "ln-desc", text: l.desc }), h("span", { class: "ln-meta", text: `${diaMes(l.data)} · ${categoria(l.desc)}` }), destino,
+            org.txt ? h("span", { class: "cp-origem", text: org.txt }) : null, org.alerta ? h("span", { class: "cp-alerta", text: "⚠ " + org.alerta }) : null),
+          h("span", { class: "cp-val" }, h("span", { class: "ln-val", text: fmt(l.valor) }), minha != null ? h("span", { class: "ln-meta", text: `parte: ${fmt(minha)}` }) : null)));
+      if (aberta) { li.append(botoesDono(fid, l)); if (S.abrirDiv === k) li.append(seletorDivisao(fid, l)); }
+      return li;
+    });
+    fill(el,
+      h("p", { class: "small cp-total" }, h("span", { text: `${ls.length} compra${ls.length === 1 ? "" : "s"}` }), h("b", { class: "num", text: (ehPessoa ? "parte: " : "") + fmt(soma) })),
+      ls.length ? h("ul", { class: "compras-ul" }, itens) : h("p", { class: "muted", text: S.buscaCompras ? "Nenhuma compra com esse nome." : "Nenhuma compra aqui." }),
+      ls.length > mostra.length ? h("button", { type: "button", class: "btn cheio", "data-act": "mais-compras", text: `Mostrar mais (${ls.length - mostra.length})` }) : null);
+  }
+
   function renderGraficos(f, t) {
     if (!S.pessoaGraf || !pessoa(S.pessoaGraf)) {
       const alvo = S.pessoas.find((p) => p.id !== S.dona && (t.parte[p.id] || 0) > 0) || S.pessoas.find((p) => p.id !== S.dona) || S.pessoas[0];
@@ -1876,7 +1979,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   document.addEventListener("pointerout", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) esconderTip(); });
   document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el) mostrarTip(el); else esconderTip(); });
   window.addEventListener("scroll", () => { if (tipAlvo && tipAlvo.isConnected && document.activeElement === tipAlvo) mostrarTip(tipAlvo); else esconderTip(); }, { passive: true });
-  window.addEventListener("hashchange", () => { S.view = location.hash === "#graficos" ? "graficos" : "separar"; render(); });
+  window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras" }[location.hash] || "separar"); render(); });
 
   // ---------- eventos ----------
   document.addEventListener("click", (ev) => {
@@ -1928,7 +2031,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       render();
     }
     else if (act === "fechar-desfazer") { mostrarDesfazer = false; clearTimeout(timerDesfazer); desenharDesfazer(); }
-    else if (act === "aba") { const alvo = b.dataset.aba === "graficos" ? "graficos" : "separar"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } }
+    else if (act === "aba") { const alvo = ["graficos", "compras"].includes(b.dataset.aba) ? b.dataset.aba : "separar"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } window.scrollTo({ top: 0 }); }
+    else if (act === "filtro-compras") { S.filtroCompras = b.dataset.f; S.limiteCompras = 40; S.compraAberta = null; render(); }
+    else if (act === "abrir-compra") { const k = b.dataset.k; S.compraAberta = S.compraAberta === k ? null : k; S.abrirDiv = null; render(); }
+    else if (act === "mais-compras") { S.limiteCompras += 60; render(); }
     else if (act === "pessoa-graf") { if (pessoa(b.dataset.pid)) { S.pessoaGraf = b.dataset.pid; render(); } }
     else if (act === "aceitar") definir(fid, i, b.dataset.dono, "ia");
     else if (act === "aceitar-todas") aceitarTodas();
@@ -1958,6 +2064,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t && t.classList && t.classList.contains("inp-parte")) atualizarSomaDivisao(t.closest(".divpick"));
+    else if (t && t.id === "busca-compras") { S.buscaCompras = t.value; S.limiteCompras = 40; desenharListaCompras(); }
   });
   document.addEventListener("toggle", (e) => {
     if (e.target && e.target.id === "det-nuvem") NV.abrir = e.target.open;
