@@ -365,7 +365,9 @@ async function chave(pg, tok, re) {
       ok((await local.$$eval('#pagamentos li.linha', (e) => e.length)) === 0, 'apagar: pede confirmação e apaga o pagamento');
       // aba Casa
       await local.click('[data-act="aba"][data-aba="casa"]');
-      ok((await local.getAttribute('#casa-frame', 'src')) === '/Despesas-Mensais---Vanesca/' && await local.isVisible('#casa-frame') && await local.isHidden('#resumo'), 'aba Casa abre o app das contas da casa aqui dentro');
+      await local.waitForSelector('#casa-frame', { state: 'visible' });
+      const srcCasa = await local.getAttribute('#casa-frame', 'src');
+      ok(srcCasa === '/Despesas-Mensais---Vanesca/' && await local.isHidden('#resumo'), 'aba Contas abre o app Minhas contas aqui dentro (' + srcCasa + ')');
       await local.screenshot({ path: DIR + '/tela-casa.png' });
       await local.click('[data-act="aba"][data-aba="separar"]');
       await local.selectOption('#sel-fatura', (await local.$$eval('#sel-fatura option', (o) => o.map((x) => x.value))).find((v) => !v.includes('~')));
