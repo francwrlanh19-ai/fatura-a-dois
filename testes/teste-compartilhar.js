@@ -309,6 +309,68 @@ async function chave(pg, tok, re) {
     ok((await status(local)) === '(escondido)', 'modo local não mostra a barra do compartilhamento');
     ok(/Nada vai pra internet/.test(await local.$eval('#rodape-dados', (e) => e.textContent)), 'modo local mantém o rodapé antigo');
 
+    // 10b) Cartão sem CSV: anotar à mão, com cartão novo, dona nova, parcelas e divisão com valores
+    {
+      const fatAntes = await local.$$eval('#sel-fatura option', (o) => o.length);
+      await local.click('#btn-anotar');
+      await local.waitForSelector('#an-c-nome');
+      await local.fill('#an-c-nome', 'Cartão da mãe');
+      await local.selectOption('#an-c-dona', '__nova');
+      await local.fill('#an-c-nova', 'Vera');
+      await local.fill('#an-mes', '2026-12');
+      await local.fill('#an-data', '2026-12-05');
+      await local.fill('#an-desc', 'Camisa Inventada');
+      await local.fill('#an-valor', '100');
+      await local.check('#an-parc'); await local.fill('#an-n', '2'); await local.fill('#an-tot', '4');
+      await local.click('[data-act="an-dono"][data-d="dividir"]');
+      await local.uncheck('.an-chk-div[value="ele"]'); await local.check('.an-chk-div[value="p-carla"]');
+      await local.fill('.an-parte[data-pid="ela"]', '60'); await local.fill('.an-parte[data-pid="p-carla"]', '30');
+      await local.click('[data-act="salvar-anotar"]');
+      ok(/precisa dar o valor da parcela/.test(await local.textContent('#an-erro')), 'anotar: soma errada da divisão não deixa salvar');
+      await local.fill('.an-parte[data-pid="p-carla"]', '40');
+      await local.screenshot({ path: DIR + '/tela-anotar.png', fullPage: true });
+      await local.click('[data-act="salvar-anotar"]');
+      await local.waitForSelector('#anotar', { state: 'hidden' });
+      await local.waitForTimeout(900);
+      const ops = await local.$$eval('#sel-fatura option', (o) => o.map((x) => x.textContent));
+      ok(ops.length === fatAntes + 3 && ops.filter((t) => t.startsWith('Cartão da mãe')).length === 3, 'anotar: parcela 2 de 4 cria as faturas de dez, jan e fev (' + ops.length + ')');
+      ok(await local.$$eval('#sel-fatura optgroup', (g) => g.map((x) => x.label).join('|')) === 'Nubank|Cartão da mãe', 'anotar: faturas agrupadas por cartão');
+      const dados = JSON.parse(await ls(local, 'fatura-a-dois:v1'));
+      const fev = dados['faturas/cartao-da-mae~2027-02'];
+      ok(fev && fev.linhas[0].desc === 'Camisa Inventada - Parcela 4/4' && fev.linhas[0].partes.ela === 60 && fev.linhas[0].partes['p-carla'] === 40, 'anotar: a última parcela leva a mesma divisão com valores');
+      const vera = dados['config/pessoas'].lista.find((x) => x.nome === 'Vera');
+      ok(!!vera && dados['config/cartoes'].lista[0].dona === vera.id, 'anotar: a pessoa nova vira a dona do cartão e não se perde');
+      const tiles = await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')));
+      ok(tiles.some((t) => /Vera.*Dona do cartão/.test(t)) && tiles.some((t) => /Ana.*Falta devolver R\$\s?60,00/.test(t)), 'anotar: no cartão da mãe, quem deve é a Ana e a dona é a Vera');
+      // a parcela não herda dono de compra do Nubank com o mesmo nome
+      ok(!Object.keys(dados).some((k) => k.startsWith('faturas/2') && dados[k].linhas.some((l) => /Camisa Inventada/.test(l.desc))), 'anotar: nada vai parar no Nubank');
+      // editar e apagar
+      await local.click('#separadas details:has(.chip:text("Divididas")) summary');
+      await local.click('#separadas [data-act="editar-manual"]');
+      await local.waitForSelector('#an-valor');
+      await local.fill('#an-valor', '120'); await local.fill('.an-parte[data-pid="ela"]', ''); await local.fill('.an-parte[data-pid="p-carla"]', '');
+      await local.click('[data-act="salvar-anotar"]');
+      await local.waitForSelector('#anotar', { state: 'hidden' });
+      ok(/Ana.*R\$\s?60,00/.test((await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'editar: valores vazios dividem igual (120 → 60 cada)');
+      await local.click('[data-act="anotar"]');
+      await local.click('[data-act="an-tipo"][data-t="pagamento"]');
+      await local.fill('#an-valor', '50'); await local.selectOption('#an-pagou', 'ela');
+      await local.click('[data-act="salvar-anotar"]');
+      await local.waitForSelector('#anotar', { state: 'hidden' });
+      ok(/Ana.*Pagou R\$\s?50,00.*falta R\$\s?10,00/.test((await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'anotar pagamento: abate da parte dela');
+      await local.click('#pagamentos summary');
+      await local.click('#pagamentos [data-act="apagar-manual"]');
+      await local.click('#pagamentos [data-act="apagar-manual"]');
+      await local.waitForTimeout(300);
+      ok((await local.$$eval('#pagamentos li.linha', (e) => e.length)) === 0, 'apagar: pede confirmação e apaga o pagamento');
+      // aba Casa
+      await local.click('[data-act="aba"][data-aba="casa"]');
+      ok((await local.getAttribute('#casa-frame', 'src')) === '/Despesas-Mensais---Vanesca/' && await local.isVisible('#casa-frame') && await local.isHidden('#resumo'), 'aba Casa abre o app das contas da casa aqui dentro');
+      await local.screenshot({ path: DIR + '/tela-casa.png' });
+      await local.click('[data-act="aba"][data-aba="separar"]');
+      await local.selectOption('#sel-fatura', (await local.$$eval('#sel-fatura option', (o) => o.map((x) => x.value))).find((v) => !v.includes('~')));
+    }
+
     // 11) Colar o link no modo local, virar editora e levar os dados deste celular
     await abrirNuvem(local);
     await local.fill('#inp-link', 'https://francwrlanh19-ai.github.io/fatura-a-dois/#k=' + SENHA);
@@ -332,7 +394,7 @@ async function chave(pg, tok, re) {
     await local.click('[data-act="nuvem-sair"]');
     await Promise.all([local.waitForNavigation(), local.click('[data-act="nuvem-confirmar"]')]);
     await esperar(700);
-    ok((await status(local)) === '(escondido)' && (await local.$$eval('#sel-fatura option', (o) => o.length)) === 2, 'saiu: voltou para os dados deste celular, inteiros');
+    ok((await status(local)) === '(escondido)' && (await local.$$eval('#sel-fatura option', (o) => o.filter((x) => !x.value.includes('~')).length)) === 2 && (await local.$$eval('#sel-fatura option', (o) => o.length)) === 5, 'saiu: voltou para os dados deste celular, inteiros (2 do Nubank + 3 do cartão da mãe)');
     ok(!(await ls(local, 'fatura-a-dois:compartilhar')) && !(await ls(local, 'fatura-a-dois:compartilhado')), 'saiu: senha e cópia compartilhada apagadas deste celular');
 
     // 13) Link novo sem nada no GitHub (sem a branch dados)

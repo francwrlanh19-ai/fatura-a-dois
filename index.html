@@ -254,6 +254,29 @@ label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 1
 .dest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .chip.sem-dono { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
 .compra.aberta { background: color-mix(in srgb, var(--accent) 6%, transparent); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.an-chips .pbtn { min-height: 44px; }
+#anotar .campo { display: grid; gap: 4px; }
+#anotar .campo > span { font-size: 14px; font-weight: 600; }
+#anotar input[type="text"], #anotar input[type="number"], #anotar input[type="date"], #anotar input[type="month"], #anotar select { width: 100%; font-size: 16px; min-height: 44px; }
+.an-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.an-novo { display: grid; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; }
+.an-parc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.an-parc input[type="number"] { width: 72px !important; }
+.an-parc p { flex-basis: 100%; margin: 0; }
+.an-div .div-linha { grid-template-columns: minmax(0, 1fr) 118px; }
+.an-div .div-linha .nm { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.an-div .div-linha input[type="checkbox"] { width: 22px; height: 22px; min-width: 22px; flex: none; margin: 0; }
+.an-div .an-parte:disabled { opacity: .4; }
+.ln-mais { display: flex; gap: 6px; flex-wrap: wrap; grid-column: 1 / -1; }
+.btn.perigo { color: var(--bad, #B42318); }
+.casa-topo { display: grid; gap: 8px; }
+.casa-topo p { margin: 0; }
+#casa { display: grid; gap: 10px; }
+#casa.hidden { display: none !important; }
+#casa-frame { width: 100%; height: calc(100dvh - 170px); min-height: 560px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+body[data-view="casa"] header.top .controls, body[data-view="casa"] #nuvem-status { display: none !important; }
+@media (max-width: 560px) { .tabs { display: grid; grid-template-columns: repeat(4, 1fr); justify-self: stretch; } .tab { padding: 10px 4px; } }
 .hidden { display: none !important; }
 footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 .tabs { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; justify-self: start; }
@@ -317,7 +340,8 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     <div class="controls">
       <label for="sel-fatura" class="muted small">Fatura</label>
       <select id="sel-fatura" aria-label="Escolher fatura"></select>
-      <label class="btn primary" id="lbl-upload" for="inp-file">Subir CSV da fatura</label>
+      <label class="btn primary" id="lbl-upload" for="inp-file">Subir CSV do Nubank</label>
+      <button type="button" class="btn" id="btn-anotar" data-act="anotar">+ Anotar compra</button>
       <input id="inp-file" type="file" accept=".csv,text/csv" class="hidden">
       <input id="inp-backup" type="file" accept=".json,application/json" class="hidden">
     </div>
@@ -329,14 +353,24 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     <button type="button" class="tab" data-act="aba" data-aba="separar" aria-pressed="true">Separar</button>
     <button type="button" class="tab" data-act="aba" data-aba="compras" aria-pressed="false">Compras</button>
     <button type="button" class="tab" data-act="aba" data-aba="graficos" aria-pressed="false">Gráficos</button>
+    <button type="button" class="tab" data-act="aba" data-aba="casa" aria-pressed="false">Casa</button>
   </nav>
   <section id="aviso" class="card notice hidden" role="status"></section>
   <section id="upload" class="card hidden" aria-live="polite"></section>
   <section id="copia" class="card hidden"></section>
+  <section id="anotar" class="card hidden" aria-label="Anotar compra"></section>
+  <section id="casa" class="hidden" aria-label="Contas da casa">
+    <div class="card casa-topo">
+      <p class="small">Contas da casa: é o app da sua sogra aqui dentro, com os mesmos dados. Na primeira vez neste celular, lá dentro vá em <b>Ajustes → Abrir contas compartilhadas</b> e cole o link dela; para mudar alguma coisa, cole também a chave de edição.</p>
+      <a class="btn small-btn" id="casa-cheia" href="/Despesas-Mensais---Vanesca/" target="_blank" rel="noopener">Abrir em tela cheia</a>
+    </div>
+    <iframe id="casa-frame" title="Contas da casa"></iframe>
+  </section>
 
   <section id="vazio" class="card hidden">
     <h2>Nenhuma fatura ainda</h2>
     <p>No app do Nubank, abra a fatura, exporte em CSV e suba o arquivo aqui. O app separa sozinho o que já conhece e pergunta só o resto.</p>
+    <p class="muted small">Cartão sem CSV (Bradesco, cartão da mãe)? Use “+ Anotar compra” lá em cima.</p>
     <div class="drop" id="drop1">Arraste o CSV para cá ou use o botão “Subir CSV da fatura”.</div>
     <div class="controls"><label class="btn" for="inp-backup">Restaurar um backup</label></div>
     <p class="muted small">Já usava o app em outro celular? Toque em “Restaurar um backup” e escolha o arquivo .json.</p>
@@ -386,7 +420,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     carregou: { faturas: false, regras: false }, lento: false, aiBusy: false, aiMsg: "",
     upload: null, uploadErro: "", erroEscrita: "", abrirDiv: null, copiado: null, textoCopia: null, removendo: null,
     podeEscrever: null, souDono: null, salvandoUpload: false, uploadTitulo: "", soLeitura: false,
-    view: ({ "#graficos": "graficos", "#compras": "compras" }[location.hash] || "separar"), filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
+    view: ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa" }[location.hash] || "separar"), cartoes: [], anotar: null, apagando: null, filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
   };
 
   // ---------- texto ----------
@@ -443,6 +477,31 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
       const ids = divisaoDe(x) || []; return "Dividir: " + ids.map(nome).join(", ");
     }
     return nome(x.dono);
+  }
+
+  // ---------- cartões ----------
+  // O Nubank vem pelo CSV (faturas/AAAA-MM-DD). Os outros cartões são anotados à mão, uma fatura por mês: faturas/<cartão>~AAAA-MM.
+  const NUBANK = "nubank";
+  const cartaoIdDe = (fid) => { const t = String(fid || ""), k = t.indexOf("~"); return k > 0 ? t.slice(0, k) : NUBANK; };
+  const ehManual = (fid) => cartaoIdDe(fid) !== NUBANK;
+  function cartao(id) {
+    if (id === NUBANK) return { id: NUBANK, nome: "Nubank", dona: S.dona };
+    return S.cartoes.find((c) => c.id === id) || { id, nome: id, dona: S.dona };
+  }
+  const donaDe = (fid) => { const c = cartao(cartaoIdDe(fid)); return pessoa(c.dona) ? c.dona : S.dona; };
+  const MESES_L = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const dois = (n) => String(n).padStart(2, "0");
+  function somaMes(ym, k) { const [y, m] = ym.split("-").map(Number); const z = y * 12 + (m - 1) + k; return `${Math.floor(z / 12)}-${dois((z % 12) + 1)}`; }
+  function docFaturaManual(cid, ym) {
+    const c = cartao(cid), [y, m] = ym.split("-").map(Number), ult = new Date(y, m, 0).getDate();
+    const venc = `${ym}-${dois(Math.min(Number(c.diaVenc) || 10, ult))}`;
+    const agora = new Date().toISOString();
+    return { cartao: cid, rotulo: `${c.nome} · ${MESES_L[m - 1][0].toUpperCase() + MESES_L[m - 1].slice(1)}/${y}`, vencimento: venc, criadoEm: agora, atualizadoEm: agora, linhas: [] };
+  }
+  function salvarCartoes() {
+    if (!S.db || S.readOnly) return;
+    const lista = S.cartoes.map((c) => ({ id: c.id, nome: c.nome, dona: c.dona, diaVenc: Number(c.diaVenc) || 10 }));
+    enfileirar(() => S.db.doc("config/cartoes").set({ lista }));
   }
 
   // ---------- CSV ----------
@@ -503,7 +562,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   function continuacao(desc, valor, fidAtual) {
     const p = parcela(desc); if (!p) return null; let best = null;
     for (const [fid, f] of S.faturas) {
-      if (fid === fidAtual) continue;
+      if (fid === fidAtual || cartaoIdDe(fid) !== cartaoIdDe(fidAtual)) continue;
       for (const l of f.linhas || []) {
         if (l.tipo !== "compra" || !temDono(l)) continue;
         const q = parcela(l.desc);
@@ -757,7 +816,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
       }
     }
     let txt = `${f.rotulo || fid} · parte de ${nome(pid)}: ${fmt(t.parte[pid])}\n\n${linhas.join("\n") || "Nenhuma compra."}`;
-    if (pid !== S.dona) txt += `\n\nJá pago: ${fmt(t.pagos[pid])}\nFalta devolver: ${fmt(r2(t.parte[pid] - t.pagos[pid]))}`;
+    if (pid !== donaDe(fid)) txt += `\n\nJá pago: ${fmt(t.pagos[pid])}\nFalta devolver: ${fmt(r2(t.parte[pid] - t.pagos[pid]))}`;
     return txt;
   }
   async function copiarResumo(pid) {
@@ -959,6 +1018,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       h("div", { class: "ln-info" }, h("span", { class: "ln-desc", text: l.desc }), h("span", { class: "ln-meta", text: meta })),
       h("span", { class: "ln-val", text: fmt(l.valor) }),
       botoesDono(fid, l));
+    if (ehManual(fid) && !S.readOnly) li.append(acoesManual(fid, l));
     if (S.abrirDiv === key && !S.readOnly) li.append(seletorDivisao(fid, l));
     const s = comSug && S.sug.get(key);
     if (s) li.append(h("div", { class: "sug" }, h("span", null, "IA: ", h("b", { text: rotuloDono(s) }), s.motivo ? " · " + s.motivo : ""),
@@ -1005,17 +1065,224 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       pulados ? h("p", { class: "muted small", text: `${pulados} pulada${pulados > 1 ? "s" : ""}: elas voltam no fim.` }) : null);
   }
 
+  // ---------- anotar compra à mão (cartões sem CSV) ----------
+  const URL_CASA = "/Despesas-Mensais---Vanesca/";
+  function acoesManual(fid, l) {
+    const k = fid + ":" + l.i;
+    return h("div", { class: "ln-mais" },
+      h("button", { type: "button", class: "btn small-btn", "data-act": "editar-manual", "data-fid": fid, "data-i": l.i, text: "Editar" }),
+      h("button", { type: "button", class: "btn small-btn perigo", "data-act": "apagar-manual", "data-fid": fid, "data-i": l.i, text: S.apagando === k ? "Apagar mesmo?" : "Apagar" }));
+  }
+  function abrirAnotar(fid, i) {
+    if (S.readOnly || !S.db) return;
+    const l = fid ? (S.faturas.get(fid)?.linhas || []).find((x) => x.i === i) : null;
+    const atualManual = S.atual && ehManual(S.atual) ? cartaoIdDe(S.atual) : null;
+    const cid = l ? cartaoIdDe(fid) : atualManual || (S.cartoes[0] && S.cartoes[0].id) || null;
+    S.anotar = { fid: l ? fid : null, i: l ? i : null, cartao: cid, novo: !cid, tipo: l ? l.tipo : "compra", dono: l ? (l.dono || null) : null, aberto: Date.now() };
+    S.anotar.mes = l ? fid.split("~")[1] : (atualManual && S.atual.split("~")[1]) || new Date().toISOString().slice(0, 7);
+    desenharAnotar(true, l);
+    const el = $("#anotar"); if (el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  // O formulário é montado uma vez ao abrir; escolhas dentro dele só trocam classes, para não apagar o que a pessoa digitou.
+  function desenharAnotar(montar, l) {
+    const el = $("#anotar"), a = S.anotar;
+    el.classList.toggle("hidden", !a || S.view === "casa");
+    if (!a) { if (el.childNodes.length) fill(el); return; }
+    if (!montar) return;
+    const hoje = new Date().toISOString().slice(0, 10);
+    const editar = !!a.fid;
+    const pt = l && l.dono === "dividir" ? (partesValidas(l) || null) : null;
+    const divIds = new Set(l && l.dono === "dividir" ? (divisaoDe(l) || []) : divPadrao());
+    fill(el,
+      h("div", { class: "row-between" }, h("h2", { text: editar ? "Editar" : "Anotar compra" }),
+        h("button", { type: "button", class: "btn small-btn", "data-act": "fechar-anotar", text: "Cancelar" })),
+      editar ? null : h("p", { class: "muted small", text: "Para os cartões que não têm CSV, como o Bradesco e o cartão da mãe. O Nubank continua pelo “Subir CSV”." }),
+      h("div", { class: "campo" }, h("span", { text: "Cartão" }),
+        h("div", { class: "an-chips", id: "an-cartoes" },
+          S.cartoes.map((c) => h("button", { type: "button", class: "fchip", "data-act": "an-cartao", "data-c": c.id, "aria-pressed": String(!a.novo && a.cartao === c.id), disabled: editar, text: `${c.nome} (de ${nome(c.dona)})` })),
+          editar ? null : h("button", { type: "button", class: "fchip", "data-act": "an-cartao", "data-c": "__novo", "aria-pressed": String(a.novo), text: "+ Novo cartão" }))),
+      h("div", { class: "an-novo" + (a.novo ? "" : " hidden"), id: "an-novo" },
+        h("label", { class: "campo" }, h("span", { text: "Nome do cartão" }), h("input", { type: "text", id: "an-c-nome", maxlength: 30, placeholder: "Ex.: Bradesco, Cartão da mãe", autocomplete: "off" })),
+        h("label", { class: "campo" }, h("span", { text: "De quem é o cartão (quem paga a fatura)" }),
+          h("select", { id: "an-c-dona" }, S.pessoas.map((p) => h("option", { value: p.id, selected: p.id === S.dona, text: p.nome })),
+            S.pessoas.length < MAX_PESSOAS ? h("option", { value: "__nova", text: "Outra pessoa…" }) : null)),
+        h("label", { class: "campo hidden", id: "an-c-nova-wrap" }, h("span", { text: "Nome da pessoa" }), h("input", { type: "text", id: "an-c-nova", maxlength: 30, placeholder: "Ex.: Vanesca", autocomplete: "off" })),
+        h("label", { class: "campo" }, h("span", { text: "Dia do vencimento" }), h("input", { type: "number", id: "an-c-dia", min: 1, max: 31, value: 10, inputmode: "numeric" }))),
+      h("div", { class: "div-modos", role: "group", "aria-label": "Tipo" },
+        h("button", { type: "button", "data-act": "an-tipo", "data-t": "compra", "aria-pressed": String(a.tipo !== "pagamento"), text: "Compra" }),
+        h("button", { type: "button", "data-act": "an-tipo", "data-t": "pagamento", "aria-pressed": String(a.tipo === "pagamento"), text: "Pagamento da fatura" })),
+      h("div", { class: "an-grade" },
+        h("label", { class: "campo" }, h("span", { text: "Fatura de (mês)" }), h("input", { type: "month", id: "an-mes", value: a.mes })),
+        h("label", { class: "campo" }, h("span", { text: "Data" }), h("input", { type: "date", id: "an-data", value: l ? l.data : hoje }))),
+      h("label", { class: "campo so-compra" + (a.tipo === "pagamento" ? " hidden" : "") }, h("span", { text: "O que foi" }),
+        h("input", { type: "text", id: "an-desc", maxlength: 80, value: l ? l.desc : "", placeholder: "Ex.: Camisa Brooksfield", autocomplete: "off" })),
+      h("label", { class: "campo" }, h("span", { id: "an-valor-rot", text: "Valor (R$)" }),
+        h("input", { type: "text", id: "an-valor", inputmode: "decimal", value: l ? valorCampo(Math.abs(l.valor)) : "", placeholder: "0,00", autocomplete: "off" })),
+      editar ? null : h("div", { class: "so-compra" + (a.tipo === "pagamento" ? " hidden" : "") },
+        h("label", { class: "toggle" }, h("input", { type: "checkbox", id: "an-parc" }), "Compra parcelada"),
+        h("div", { class: "an-parc hidden", id: "an-parc-box" },
+          h("span", { text: "Esta é a parcela" }), h("input", { type: "number", id: "an-n", min: 1, max: 48, value: 1, inputmode: "numeric", "aria-label": "Número da parcela" }),
+          h("span", { text: "de" }), h("input", { type: "number", id: "an-tot", min: 2, max: 48, value: 2, inputmode: "numeric", "aria-label": "Total de parcelas" }),
+          h("p", { class: "muted small", text: "Coloque o valor de uma parcela. O app já anota as parcelas seguintes nos próximos meses, com o mesmo dono." }))),
+      h("div", { class: "campo so-compra" + (a.tipo === "pagamento" ? " hidden" : "") }, h("span", { text: "De quem é" }),
+        h("div", { class: "an-chips" },
+          S.pessoas.map((p) => h("button", { type: "button", class: "pbtn", style: estilo(p.id), "data-act": "an-dono", "data-d": p.id, "aria-pressed": String(a.dono === p.id), text: p.nome })),
+          h("button", { type: "button", class: "pbtn div", "data-act": "an-dono", "data-d": "dividir", "aria-pressed": String(a.dono === "dividir"), text: "÷ Dividir" }),
+          h("button", { type: "button", class: "pbtn", "data-act": "an-dono", "data-d": "", "aria-pressed": String(!a.dono), text: "Decidir depois" }))),
+      h("div", { class: "divpick an-div" + (a.dono === "dividir" && a.tipo !== "pagamento" ? "" : " hidden"), id: "an-div" },
+        h("span", { class: "small", text: "Marque quem divide. Deixe os valores vazios para dividir igual (ao meio, se forem dois). Se cada um pagou um valor diferente, digite quanto é de cada um." }),
+        h("div", { class: "div-valores" }, S.pessoas.map((p) => h("div", { class: "div-linha", style: estilo(p.id) },
+          h("label", { class: "toggle nm" }, h("input", { type: "checkbox", class: "an-chk-div", value: p.id, checked: divIds.has(p.id) }), p.nome),
+          h("input", { type: "text", inputmode: "decimal", class: "an-parte", "data-pid": p.id, placeholder: "igual", autocomplete: "off", "aria-label": `Parte de ${p.nome}`,
+            value: pt && pt[p.id] != null ? valorCampo(pt[p.id]) : "" })))),
+        h("p", { class: "div-soma", id: "an-soma", "aria-live": "polite" })),
+      h("label", { class: "campo so-pag" + (a.tipo === "pagamento" ? "" : " hidden") }, h("span", { text: "Quem pagou" }),
+        h("select", { id: "an-pagou" }, h("option", { value: "", text: "Não marcado" }),
+          S.pessoas.map((p) => h("option", { value: p.id, selected: l && l.pagoPor === p.id, text: p.nome })))),
+      h("p", { class: "small txt-erro hidden", id: "an-erro", role: "alert" }),
+      h("div", { class: "controls" },
+        h("button", { type: "button", class: "btn primary", "data-act": "salvar-anotar", text: editar ? "Salvar" : "Anotar" }),
+        h("button", { type: "button", class: "btn", "data-act": "fechar-anotar", text: "Cancelar" })));
+    somaAnotar();
+  }
+  function somaAnotar() {
+    const el = $("#an-soma"); if (!el) return;
+    const total = lerValor($("#an-valor").value);
+    let soma = 0, alguma = false;
+    for (const inp of document.querySelectorAll(".an-parte")) {
+      const chk = document.querySelector(`.an-chk-div[value="${inp.dataset.pid}"]`);
+      inp.disabled = !chk.checked;
+      if (chk.checked && inp.value.trim()) { alguma = true; const v = lerValor(inp.value); if (v > 0) soma += v; }
+    }
+    soma = r2(soma);
+    el.textContent = !alguma ? "Vai dividir em partes iguais." : total > 0 ? `Soma: ${fmt(soma)} de ${fmt(total)}` + (Math.abs(soma - total) < 0.011 ? " ✓" : ` (falta ${fmt(r2(total - soma))})`) : `Soma: ${fmt(soma)}`;
+  }
+  function erroAnotar(t) { const el = $("#an-erro"); el.textContent = t; el.classList.remove("hidden"); el.scrollIntoView && el.scrollIntoView({ block: "nearest" }); }
+  function novaLinha(f, base) { const i = (f.linhas || []).reduce((m, x) => Math.max(m, x.i), -1) + 1; const l = { i, ...base }; f.linhas.push(l); return l; }
+  function faturaManual(cid, ym) {
+    const fid = `${cid}~${ym}`;
+    if (!S.faturas.has(fid)) S.faturas.set(fid, docFaturaManual(cid, ym));
+    return fid;
+  }
+  function salvarAnotar() {
+    const a = S.anotar; if (!a || S.readOnly) return;
+    // cartão
+    let cid = a.cartao;
+    if (a.novo) {
+      const nm = $("#an-c-nome").value.trim().slice(0, 30);
+      if (!nm) return erroAnotar("Dê um nome para o cartão, por exemplo Bradesco.");
+      let dona = $("#an-c-dona").value;
+      if (dona === "__nova") {
+        const np = $("#an-c-nova").value.trim().slice(0, 30);
+        if (!np) return erroAnotar("Escreva o nome da dona do cartão.");
+        const ex = S.pessoas.find((p) => norm(p.nome) === norm(np));
+        if (ex) dona = ex.id;
+        else {
+          if (S.pessoas.length >= MAX_PESSOAS) return erroAnotar(`Já tem ${MAX_PESSOAS} pessoas, que é o máximo.`);
+          adicionarPessoa(np); dona = S.pessoas[S.pessoas.length - 1].id;
+          // grava a pessoa já, antes do cartão, para ela não se perder numa atualização no meio do caminho
+          clearTimeout(timerPessoas);
+          const lista = S.pessoas.map((p) => ({ id: p.id, nome: p.nome })), dn = S.dona;
+          enfileirar(() => S.db.doc("config/pessoas").set({ lista, dona: dn }));
+        }
+      }
+      cid = slug(nm).slice(0, 24).replace(/^nubank$/, "nubank-2") || "cartao";
+      while (S.cartoes.some((c) => c.id === cid)) cid += "-2";
+      S.cartoes.push({ id: cid, nome: nm, dona, diaVenc: Math.min(31, Math.max(1, Number($("#an-c-dia").value) || 10)) });
+      salvarCartoes();
+      a.cartao = cid; a.novo = false;
+    }
+    if (!cid) return erroAnotar("Escolha o cartão ou crie um novo.");
+    const ym = $("#an-mes").value, data = $("#an-data").value || new Date().toISOString().slice(0, 10);
+    if (!/^\d{4}-\d{2}$/.test(ym)) return erroAnotar("Escolha o mês da fatura.");
+    const valor = lerValor($("#an-valor").value);
+    if (!(valor > 0)) return erroAnotar("Coloque o valor, por exemplo 89,90.");
+    const pag = a.tipo === "pagamento";
+    let desc = pag ? "Pagamento recebido" : $("#an-desc").value.trim().slice(0, 80);
+    if (!desc) return erroAnotar("Escreva o que foi a compra.");
+    let n = 1, tot = 1;
+    if (!pag && !a.fid && $("#an-parc").checked) {
+      n = Math.round(Number($("#an-n").value)); tot = Math.round(Number($("#an-tot").value));
+      if (!(tot >= 2 && tot <= 48 && n >= 1 && n <= tot)) return erroAnotar("Confira as parcelas: por exemplo, parcela 2 de 5.");
+    }
+    // dono
+    let dono = null, divisao = null, partes = null;
+    if (!pag && a.dono === "dividir") {
+      divisao = [...document.querySelectorAll(".an-chk-div:checked")].map((c) => c.value);
+      if (divisao.length < 2) return erroAnotar("Para dividir, marque pelo menos duas pessoas.");
+      const vals = divisao.map((pid) => document.querySelector(`.an-parte[data-pid="${pid}"]`).value.trim());
+      if (vals.some(Boolean)) {
+        if (vals.some((v) => !v)) return erroAnotar("Digite o valor de cada pessoa marcada, ou deixe todos vazios para dividir igual.");
+        partes = {}; divisao.forEach((pid, j) => { partes[pid] = r2(lerValor(vals[j])); });
+        if (Object.values(partes).some((v) => !(v >= 0))) return erroAnotar("Algum valor da divisão está estranho.");
+        const soma = r2(Object.values(partes).reduce((x, v) => x + v, 0));
+        if (Math.abs(soma - valor) > 0.011) return erroAnotar(`A soma das partes (${fmt(soma)}) precisa dar o valor ${tot > 1 ? "da parcela" : "da compra"} (${fmt(valor)}).`);
+      }
+      dono = "dividir";
+    } else if (!pag && a.dono && pessoa(a.dono)) dono = a.dono;
+    const pagoPor = pag ? $("#an-pagou").value : "";
+    const montar = (l, d, v) => {
+      l.data = data; l.desc = d; l.valor = pag ? -v : v; l.tipo = pag ? "pagamento" : "compra";
+      if (pag) { delete l.dono; delete l.via; delete l.divisao; delete l.partes; if (pessoa(pagoPor)) l.pagoPor = pagoPor; else delete l.pagoPor; }
+      else { delete l.pagoPor; aplicarDono(l, dono, "manual", divisao, partes); if (!dono) { delete l.dono; delete l.via; } }
+    };
+    const mudou = new Set();
+    if (a.fid) {
+      // editar: se o mês mudou, a compra muda de fatura
+      const fAnt = S.faturas.get(a.fid); const l = fAnt && fAnt.linhas.find((x) => x.i === a.i);
+      if (!l) { S.anotar = null; render(); return; }
+      const destino = faturaManual(cid, ym);
+      if (destino === a.fid) montar(l, desc, valor);
+      else { fAnt.linhas = fAnt.linhas.filter((x) => x !== l); montar(novaLinha(S.faturas.get(destino), {}), desc, valor); mudou.add(a.fid); }
+      mudou.add(destino);
+    } else {
+      const base = tot > 1 ? `${desc} - Parcela ` : null;
+      for (let k = n; k <= tot; k++) {
+        const fid = faturaManual(cid, somaMes(ym, k - n));
+        const l = novaLinha(S.faturas.get(fid), {});
+        montar(l, base ? `${base}${k}/${tot}` : desc, valor);
+        if (k > n && dono) l.via = "parcela";
+        mudou.add(fid);
+      }
+    }
+    const principal = `${cid}~${ym}`;
+    for (const fid of mudou) {
+      const f = S.faturas.get(fid); f.atualizadoEm = new Date().toISOString();
+      if (!f.linhas.length && fid !== principal) { S.faturas.delete(fid); enfileirar(() => S.db.doc("faturas/" + fid).delete()); }
+      else salvarFatura(fid);
+    }
+    S.atual = principal; S.atualEscolhido = true; S.anotar = null;
+    render();
+  }
+  function apagarManual(fid, i) {
+    const k = fid + ":" + i;
+    if (S.apagando !== k) { S.apagando = k; render(); setTimeout(() => { if (S.apagando === k) { S.apagando = null; render(); } }, 5000); return; }
+    S.apagando = null;
+    const f = S.faturas.get(fid); if (!f || S.readOnly) return;
+    f.linhas = f.linhas.filter((x) => x.i !== i); f.atualizadoEm = new Date().toISOString();
+    if (!f.linhas.length) { S.faturas.delete(fid); enfileirar(() => S.db.doc("faturas/" + fid).delete()); }
+    else salvarFatura(fid);
+    render();
+  }
+
   function render() {
     // lembra quais seções estavam abertas (lido da tela, que é o que a pessoa está vendo agora)
     for (const d of document.querySelectorAll("details[data-abre]")) { if (d.open) S.abertos.add(d.dataset.abre); else S.abertos.delete(d.dataset.abre); }
     const sel = $("#sel-fatura");
     const ids = [...S.faturas.keys()].sort().reverse();
     if (S.atual && !S.faturas.has(S.atual)) { S.atual = null; S.atualEscolhido = false; }
-    if ((!S.atual || !S.atualEscolhido) && ids.length) S.atual = ids[0];
-    fill(sel, ...ids.map((id) => {
+    if ((!S.atual || !S.atualEscolhido) && ids.length) S.atual = ids.find((id) => !ehManual(id)) || ids[0];
+    const ordemCartoes = [NUBANK, ...S.cartoes.map((c) => c.id)];
+    for (const id of ids) if (!ordemCartoes.includes(cartaoIdDe(id))) ordemCartoes.push(cartaoIdDe(id));
+    const opcao = (id) => {
       const t = totais(S.faturas.get(id));
       return h("option", { value: id, selected: id === S.atual, text: (S.faturas.get(id).rotulo || id) + (t.nSem ? ` · ${t.nSem} sem dono` : " · tudo separado") });
-    }));
+    };
+    const gruposCartao = ordemCartoes.map((cid) => ({ cid, ids: ids.filter((id) => cartaoIdDe(id) === cid) })).filter((g) => g.ids.length);
+    fill(sel, ...(gruposCartao.length > 1 ? gruposCartao.map((g) => h("optgroup", { label: cartao(g.cid).nome }, g.ids.map(opcao))) : ids.map(opcao)));
+    document.body.dataset.view = S.view;
+    $("#btn-anotar").classList.toggle("hidden", S.readOnly || !S.db);
+    desenharAnotar();
     sel.disabled = !ids.length;
     $("#lbl-upload").classList.toggle("hidden", S.readOnly || !S.db);
 
@@ -1080,10 +1347,18 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
     const f = S.atual ? S.faturas.get(S.atual) : null;
     const carregado = S.carregou.faturas || S.semDb;
-    $("#vazio").classList.toggle("hidden", !!f || !carregado || S.semDb || S.readOnly || (NV.ativo && !NV.pronto));
+    $("#vazio").classList.toggle("hidden", S.view === "casa" || !!f || !carregado || S.semDb || S.readOnly || (NV.ativo && !NV.pronto));
     $("#vazio-dica").classList.toggle("hidden", S.souDono !== false);
     const naGraf = S.view === "graficos";
-    $("#abas").classList.toggle("hidden", !f);
+    $("#abas").classList.toggle("hidden", !S.db);
+    const naCasa = S.view === "casa";
+    $("#casa").classList.toggle("hidden", !naCasa);
+    if (naCasa) {
+      const fr = $("#casa-frame"); if (!fr.getAttribute("src")) fr.setAttribute("src", URL_CASA);
+      for (const id of ["#resumo", "#semdono", "#separadas", "#pagamentos", "#graficos", "#compras", "#vazio"]) $(id).classList.add("hidden");
+      for (const b of document.querySelectorAll("#abas .tab")) b.setAttribute("aria-pressed", String(b.dataset.aba === S.view));
+      desenharAjustes(); desenharNuvem(); return;
+    }
     for (const b of document.querySelectorAll("#abas .tab")) b.setAttribute("aria-pressed", String(b.dataset.aba === S.view));
     const naCompras = S.view === "compras";
     $("#resumo").classList.toggle("hidden", !f || naCompras);
@@ -1100,7 +1375,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const tiles = S.pessoas.map((p) => {
       const parte = t.parte[p.id] || 0, pago = t.pagos[p.id] || 0;
       let sub;
-      if (p.id === S.dona) sub = "Dona do cartão";
+      if (p.id === donaDe(fid)) sub = "Dona do cartão";
       else if (!parte && !pago) sub = "Nada nesta fatura";
       else sub = pago > 0 ? `Pagou ${fmt(pago)} · falta ${fmt(r2(parte - pago))}` : `Falta devolver ${fmt(parte)}`;
       return h("div", { class: "tile", style: `${estilo(p.id)}` },
@@ -1160,7 +1435,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
             h("div", { class: "ln-info" }, h("span", { class: "ln-desc", text: fmt(Math.abs(l.valor)) }), h("label", { class: "ln-meta", for: idSel, text: diaMes(l.data) + " · quem pagou?" })),
             h("select", { id: idSel, class: "sel-pagador", "data-fid": fid, "data-i": l.i, disabled: S.readOnly },
               h("option", { value: "", selected: !q, text: "Não marcado" }),
-              S.pessoas.map((p) => h("option", { value: p.id, selected: q === p.id, text: p.nome }))));
+              S.pessoas.map((p) => h("option", { value: p.id, selected: q === p.id, text: p.nome }))),
+            ehManual(fid) && !S.readOnly ? acoesManual(fid, l) : null);
         })) : h("p", { class: "muted small", text: "Nenhum pagamento nesta fatura." })));
 
     desenharAjustes();
@@ -1177,12 +1453,12 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const uso = rem ? contarUso(rem.id) : null;
     fill(aj, 
       h("details", { "data-abre": "pessoas", open: S.removendo || S.abertos.has("pessoas") ? true : null }, h("summary", null, h("span", { class: "s-left", text: `Pessoas (${S.pessoas.length})` })),
-        h("p", { class: "muted small", text: "Todo mundo que usa o cartão. Escolha quem é a dona: ela não aparece com valor a devolver." }),
+        h("p", { class: "muted small", text: "Todo mundo que usa os cartões. Escolha quem é a dona do Nubank: ela não aparece com valor a devolver. A dona dos outros cartões fica em “Cartões”." }),
         h("ul", { class: "lista-simples" }, S.pessoas.map((p) => h("li", null,
           h("div", { class: "pessoa-row" },
             h("span", { class: "dot", style: `${estilo(p.id)}` }),
             h("input", { type: "text", class: "inp-nome", "data-pid": p.id, value: p.nome, maxlength: 30, "aria-label": "Nome de " + p.nome }),
-            h("label", { class: "toggle small" }, h("input", { type: "radio", name: "dona", class: "rad-dona", value: p.id, checked: S.dona === p.id }), "dona do cartão")),
+            h("label", { class: "toggle small" }, h("input", { type: "radio", name: "dona", class: "rad-dona", value: p.id, checked: S.dona === p.id }), "dona do Nubank")),
           h("button", { type: "button", class: "btn small-btn", "data-act": "pedir-remover", "data-pid": p.id, disabled: p.id === S.dona || S.pessoas.length <= 2, text: "Remover" })))),
         rem ? h("div", { class: "card notice" },
           h("p", { text: `Remover ${rem.nome}? ${uso.proprias} compra${uso.proprias === 1 ? "" : "s"} só dessa pessoa ${uso.proprias === 1 ? "fica" : "ficam"} sem dono` +
@@ -1194,6 +1470,16 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         S.pessoas.length < MAX_PESSOAS ? h("form", { class: "form-row", id: "form-pessoa" },
           h("input", { type: "text", id: "inp-nova-pessoa", placeholder: "Nome, ex.: Vanesca", maxlength: 30, "aria-label": "Nome da nova pessoa" }),
           h("button", { type: "submit", class: "btn", text: "Adicionar pessoa" })) : h("p", { class: "muted small", text: `Máximo de ${MAX_PESSOAS} pessoas.` })),
+      h("details", { "data-abre": "cartoes", open: S.abertos.has("cartoes") ? true : null }, h("summary", null, h("span", { class: "s-left", text: `Cartões (${S.cartoes.length + 1})` })),
+        h("p", { class: "muted small", text: "O Nubank vem pelo CSV. Os outros são anotados à mão em “+ Anotar compra”. A dona de cada cartão não aparece com valor a devolver nas faturas dele." }),
+        h("ul", { class: "lista-simples" },
+          h("li", null, h("span", null, "Nubank ", h("span", { class: "muted small", text: `· de ${nome(S.dona)} (escolha em Pessoas)` }))),
+          S.cartoes.map((c) => {
+            const usadas = [...S.faturas.keys()].filter((id) => cartaoIdDe(id) === c.id).length;
+            return h("li", null, h("span", null, c.nome, h("span", { class: "muted small", text: ` · ${usadas} fatura${usadas === 1 ? "" : "s"}` })),
+              h("label", { class: "small" }, "dona ", h("select", { class: "sel-cartao-dona", "data-c": c.id, "aria-label": `Dona do cartão ${c.nome}` },
+                S.pessoas.map((p) => h("option", { value: p.id, selected: p.id === c.dona, text: p.nome })))));
+          }))),
       h("details", { "data-abre": "backup", open: S.abertos.has("backup") ? true : null }, h("summary", null, h("span", { class: "s-left", text: "Backup" }), h("span", { class: "muted small", text: ultimoBackup() ? "último: " + dataBR(ultimoBackup().slice(0, 10)) : "nenhum ainda" })),
         h("p", { class: "muted small", text: "Os dados ficam só neste celular. Um backup é um arquivo com tudo: pessoas, regras e faturas. Guarde ou mande pra você no WhatsApp; pra abrir em outro celular, é só restaurar lá." }),
         h("div", { class: "controls" },
@@ -1789,7 +2075,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     });
   }
   function dadosHistorico() {
-    return [...S.faturas.keys()].sort().map((id) => {
+    return [...S.faturas.keys()].filter((id) => cartaoIdDe(id) === cartaoIdDe(S.atual)).sort().map((id) => {
       const f = S.faturas.get(id); const t = totais(f); const r = mesRel(mesBase(f), f.vencimento ? 0 : -1);
       return { id, mes: r.mes, ano: r.ano, rotulo: f.rotulo || id, t };
     });
@@ -1893,7 +2179,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           h("span", { class: "cp-info" }, h("span", { class: "ln-desc", text: l.desc }), h("span", { class: "ln-meta", text: `${diaMes(l.data)} · ${categoria(l.desc)}` }), destino,
             org.txt ? h("span", { class: "cp-origem", text: org.txt }) : null, org.alerta ? h("span", { class: "cp-alerta", text: "⚠ " + org.alerta }) : null),
           h("span", { class: "cp-val" }, h("span", { class: "ln-val", text: fmt(l.valor) }), minha != null ? h("span", { class: "ln-meta", text: `parte: ${fmt(minha)}` }) : null)));
-      if (aberta) { li.append(botoesDono(fid, l)); if (S.abrirDiv === k) li.append(seletorDivisao(fid, l)); }
+      if (aberta) { li.append(botoesDono(fid, l)); if (S.abrirDiv === k) li.append(seletorDivisao(fid, l)); if (ehManual(fid)) li.append(acoesManual(fid, l)); }
       return li;
     });
     fill(el,
@@ -1904,7 +2190,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   function renderGraficos(f, t) {
     if (!S.pessoaGraf || !pessoa(S.pessoaGraf)) {
-      const alvo = S.pessoas.find((p) => p.id !== S.dona && (t.parte[p.id] || 0) > 0) || S.pessoas.find((p) => p.id !== S.dona) || S.pessoas[0];
+      const dn = donaDe(S.atual);
+      const alvo = S.pessoas.find((p) => p.id !== dn && (t.parte[p.id] || 0) > 0) || S.pessoas.find((p) => p.id !== dn) || S.pessoas[0];
       S.pessoaGraf = alvo.id;
     }
     const pid = S.pessoaGraf; const pn = nome(pid);
@@ -1979,7 +2266,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   document.addEventListener("pointerout", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) esconderTip(); });
   document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el) mostrarTip(el); else esconderTip(); });
   window.addEventListener("scroll", () => { if (tipAlvo && tipAlvo.isConnected && document.activeElement === tipAlvo) mostrarTip(tipAlvo); else esconderTip(); }, { passive: true });
-  window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras" }[location.hash] || "separar"); render(); });
+  window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa" }[location.hash] || "separar"); render(); });
 
   // ---------- eventos ----------
   document.addEventListener("click", (ev) => {
@@ -2000,6 +2287,29 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       atualizarSomaDivisao(box);
     }
     else if (act === "fechar-div") { S.abrirDiv = null; render(); }
+    else if (act === "anotar") abrirAnotar(null);
+    else if (act === "editar-manual") abrirAnotar(fid, i);
+    else if (act === "apagar-manual") apagarManual(fid, i);
+    else if (act === "fechar-anotar") { S.anotar = null; render(); }
+    else if (act === "salvar-anotar") salvarAnotar();
+    else if (act === "an-cartao" && S.anotar) {
+      S.anotar.novo = b.dataset.c === "__novo"; if (!S.anotar.novo) S.anotar.cartao = b.dataset.c;
+      for (const x of document.querySelectorAll('[data-act="an-cartao"]')) x.setAttribute("aria-pressed", String(x === b));
+      $("#an-novo").classList.toggle("hidden", !S.anotar.novo);
+    }
+    else if (act === "an-tipo" && S.anotar) {
+      S.anotar.tipo = b.dataset.t;
+      for (const x of document.querySelectorAll('[data-act="an-tipo"]')) x.setAttribute("aria-pressed", String(x === b));
+      const pg = S.anotar.tipo === "pagamento";
+      for (const x of document.querySelectorAll("#anotar .so-compra")) x.classList.toggle("hidden", pg);
+      for (const x of document.querySelectorAll("#anotar .so-pag")) x.classList.toggle("hidden", !pg);
+      $("#an-div").classList.toggle("hidden", pg || S.anotar.dono !== "dividir");
+    }
+    else if (act === "an-dono" && S.anotar) {
+      S.anotar.dono = b.dataset.d || null;
+      for (const x of document.querySelectorAll('[data-act="an-dono"]')) x.setAttribute("aria-pressed", String(x === b));
+      $("#an-div").classList.toggle("hidden", S.anotar.dono !== "dividir"); somaAnotar();
+    }
     else if (act === "confirmar-div" && b.closest(".divpick") && b.closest(".divpick").dataset.modo === "valores") {
       const box = b.closest(".divpick");
       if (!somaDivisao(box).ok) { atualizarSomaDivisao(box); return; }
@@ -2031,7 +2341,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       render();
     }
     else if (act === "fechar-desfazer") { mostrarDesfazer = false; clearTimeout(timerDesfazer); desenharDesfazer(); }
-    else if (act === "aba") { const alvo = ["graficos", "compras"].includes(b.dataset.aba) ? b.dataset.aba : "separar"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } window.scrollTo({ top: 0 }); }
+    else if (act === "aba") { const alvo = ["graficos", "compras", "casa"].includes(b.dataset.aba) ? b.dataset.aba : "separar"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } window.scrollTo({ top: 0 }); }
     else if (act === "filtro-compras") { S.filtroCompras = b.dataset.f; S.limiteCompras = 40; S.compraAberta = null; render(); }
     else if (act === "abrir-compra") { const k = b.dataset.k; S.compraAberta = S.compraAberta === k ? null : k; S.abrirDiv = null; render(); }
     else if (act === "mais-compras") { S.limiteCompras += 60; render(); }
@@ -2064,6 +2374,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t && t.classList && t.classList.contains("inp-parte")) atualizarSomaDivisao(t.closest(".divpick"));
+    else if (t && (t.classList.contains("an-parte") || t.id === "an-valor")) somaAnotar();
     else if (t && t.id === "busca-compras") { S.buscaCompras = t.value; S.limiteCompras = 40; desenharListaCompras(); }
   });
   document.addEventListener("toggle", (e) => {
@@ -2074,6 +2385,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const t = ev.target;
     if (t.id === "sel-fatura") { S.atual = t.value; S.atualEscolhido = true; S.aiMsg = ""; S.abrirDiv = null; S.pulados.clear(); render(); }
     else if (t.id === "chk-lembrar") { S.lembrar = t.checked; }
+    else if (t.id === "an-parc") { $("#an-parc-box").classList.toggle("hidden", !t.checked); $("#an-valor-rot").textContent = t.checked ? "Valor de uma parcela (R$)" : "Valor (R$)"; }
+    else if (t.id === "an-c-dona") { $("#an-c-nova-wrap").classList.toggle("hidden", t.value !== "__nova"); if (t.value === "__nova") $("#an-c-nova").focus(); }
+    else if (t.classList.contains("an-chk-div")) somaAnotar();
+    else if (t.classList.contains("sel-cartao-dona")) { const c = S.cartoes.find((x) => x.id === t.dataset.c); if (c && pessoa(t.value)) { c.dona = t.value; salvarCartoes(); render(); } }
     else if (t.id === "inp-file") { const file = t.files && t.files[0]; if (file) lerArquivo(file); t.value = ""; }
     else if (t.id === "inp-venc" && S.upload && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) { const u = S.upload; prepararUpload(u.cru, t.value, t.value, u.nomeArq); render(); }
     else if (t.id === "inp-backup") { const file = t.files && t.files[0]; if (file) lerBackup(file); t.value = ""; }
@@ -2149,6 +2464,12 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         S.dona = pessoa(x.dona) ? x.dona : (pessoa("ela") ? "ela" : S.pessoas[0].id);
         render();
       }
+    }, () => {});
+    db.doc("config/cartoes").onSnapshot((d) => {
+      const x = d.exists ? d.data() : null;
+      S.cartoes = x && Array.isArray(x.lista) ? x.lista.filter((c) => c && c.id && c.id !== NUBANK && !String(c.id).includes("~"))
+        .map((c) => ({ id: String(c.id).slice(0, 30), nome: String(c.nome || c.id).slice(0, 30), dona: String(c.dona || ""), diaVenc: Number(c.diaVenc) || 10 })) : [];
+      render();
     }, () => {});
     db.doc("config/nomes").onSnapshot((d) => {
       const x = d.exists ? d.data() : null;

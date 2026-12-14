@@ -11,7 +11,10 @@
 - Nunca commitar CSV de fatura, arquivo de backup, a senha do link nem uma chave do GitHub. O `.gitignore` já bloqueia CSV e backup.
   - O único dado de verdade no repositório é o `dados.json` cifrado da branch `dados`, que o app grava sozinho.
   - Não apagar essa branch nem editar o arquivo à mão. Os dados só mudam pelo próprio app (inclusive restaurar um backup). O `testes/cifra.py` é só para os testes.
-- Chaves do banco: `faturas/AAAA-MM-DD`, `regras/<slug>`, `config/pessoas`.
+- Chaves do banco: `faturas/AAAA-MM-DD` (Nubank, pelo CSV), `faturas/<cartão>~AAAA-MM` (cartões anotados à mão, uma fatura por mês, com campo `cartao`), `regras/<slug>`, `config/pessoas`, `config/cartoes`.
+  - `config/cartoes`: `{ lista: [{ id, nome, dona, diaVenc }] }`. O Nubank não fica na lista: a dona dele é `config/pessoas.dona`. A dona de cada fatura vem do cartão dela (`donaDe(fid)`).
+  - Compra anotada parcelada (“parcela n de N”) já cria as parcelas seguintes nos próximos meses, com o mesmo dono e os mesmos valores da divisão. A parcela seguinte (`continuacao`) só herda dono dentro do mesmo cartão.
+  - Aba “Casa”: um iframe do app Minhas contas (`/Despesas-Mensais---Vanesca/`, repositório `Despesas-Mensais---Vanesca`). É o mesmo endereço (francwrlanh19-ai.github.io), então usa os mesmos dados que o app dela já guarda nesse navegador. Não copiar nem misturar os dados dos dois apps.
   - Compra dividida: `dono: "dividir"` e `divisao: [ids]`.
     - Se os valores foram digitados, a compra tem também `partes: { id: valor }`, com soma igual ao valor da compra.
     - Sem `partes`, ou com partes que não fecham, divide em partes iguais.
