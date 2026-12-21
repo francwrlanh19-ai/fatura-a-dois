@@ -19,6 +19,7 @@
     - Se os valores foram digitados, a compra tem também `partes: { id: valor }`, com soma igual ao valor da compra.
     - Sem `partes`, ou com partes que não fecham, divide em partes iguais.
     - Divisão com valores não vira regra. A parcela seguinte herda os valores, proporcionais ao valor dela.
+  - Faturas do Nubank: o app abre na que vence primeiro a partir de hoje (`faturaPadrao`); sem ela, na mais nova. Uma compra (mesmo dia, descrição e valor) só entra numa fatura do Nubank: subir um CSV com outra data de vencimento para compras que já estão em outra fatura é barrado, e uma fatura repetida mostra um aviso com o botão “Apagar esta fatura” na que foi lançada depois (`repetidasEm`).
   - Backup: `{ app: "fatura-a-dois", versao: 1, exportadoEm, dados: { caminho: documento } }`.
   - O `dados.json` guarda o mesmo `{ app, versao, dados }` dentro da cifra.
   - Qualquer mudança de formato precisa continuar lendo backups e arquivos antigos.
