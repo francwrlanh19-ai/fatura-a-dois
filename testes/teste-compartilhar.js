@@ -95,7 +95,7 @@ async function celular(browser, nome) {
 }
 const status = (pg) => pg.$eval('#nuvem-status', (e) => (e.classList.contains('hidden') ? '(escondido)' : e.innerText.replace(/\s+/g, ' ').trim()));
 const semDono = (pg) => pg.$eval('#semdono h2', (e) => e.textContent).catch(() => '(sem lista)');
-const tiles = (pg) => pg.$$eval('.tile', (els) => els.map((e) => e.querySelector('.lbl').textContent + '=' + e.querySelector('.val').textContent));
+const tiles = (pg) => pg.$$eval('#resumo .pl-item', (els) => els.map((e) => e.querySelector('.pl-nome').textContent + '=' + e.querySelector('.pl-val').textContent));
 const ls = (pg, k) => pg.evaluate((k) => localStorage.getItem(k), k);
 const esperarTexto = (pg, sel, re, ms = 10000) => pg.waitForFunction(([s, r]) => { const el = document.querySelector(s); return !!el && new RegExp(r).test(el.innerText); }, [sel, re.source], { timeout: ms });
 async function esperarSubir(pg, putsAntes, ms = 15000) {
@@ -220,6 +220,7 @@ async function chave(pg, tok, re) {
     // 5) Ela recarrega: continua tudo lá
     await ela.reload();
     await esperarTexto(ela, '#nuvem-status', /Tudo salvo/);
+    ok((await status(ela)) === '(escondido)', 'com tudo salvo, a faixa de salvamento some');
     ok(!(await ela.$eval('#lbl-upload', (e) => e.classList.contains('hidden'))), 'depois de recarregar ela continua editando');
     ok((await semDono(ela)) === (await semDono(ele)), 'depois de recarregar nada se perdeu');
 
@@ -312,8 +313,12 @@ async function chave(pg, tok, re) {
     // 10b) Cartão sem CSV: anotar à mão, com cartão novo, dona nova, parcelas e divisão com valores
     {
       const fatAntes = await local.$$eval('#sel-fatura option', (o) => o.length);
+      ok(await local.$eval('#add-menu', (e) => e.classList.contains('hidden')), 'o menu do "+ Adicionar" começa fechado');
+      await local.click('#btn-add');
+      ok(!(await local.$eval('#add-menu', (e) => e.classList.contains('hidden'))) && /Subir CSV do Nubank/.test(await local.$eval('#add-menu', (e) => e.innerText)), '"+ Adicionar" abre o menu com "Subir CSV" e "Anotar compra"');
       await local.click('#btn-anotar');
       await local.waitForSelector('#an-c-nome');
+      ok(await local.$eval('#add-menu', (e) => e.classList.contains('hidden')), 'escolher uma opção fecha o menu');
       await local.fill('#an-c-nome', 'Cartão da mãe');
       await local.selectOption('#an-c-dona', '__nova');
       await local.fill('#an-c-nova', 'Vera');
@@ -340,7 +345,7 @@ async function chave(pg, tok, re) {
       ok(fev && fev.linhas[0].desc === 'Camisa Inventada - Parcela 4/4' && fev.linhas[0].partes.ela === 60 && fev.linhas[0].partes['p-carla'] === 40, 'anotar: a última parcela leva a mesma divisão com valores');
       const vera = dados['config/pessoas'].lista.find((x) => x.nome === 'Vera');
       ok(!!vera && dados['config/cartoes'].lista[0].dona === vera.id, 'anotar: a pessoa nova vira a dona do cartão e não se perde');
-      const tiles = await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')));
+      const tiles = await local.$$eval('#resumo .pl-item', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')));
       ok(tiles.some((t) => /Vera.*Dona do cartão/.test(t)) && tiles.some((t) => /Ana.*Falta devolver R\$\s?60,00/.test(t)), 'anotar: no cartão da mãe, quem deve é a Ana e a dona é a Vera');
       // a parcela não herda dono de compra do Nubank com o mesmo nome
       ok(!Object.keys(dados).some((k) => k.startsWith('faturas/2') && dados[k].linhas.some((l) => /Camisa Inventada/.test(l.desc))), 'anotar: nada vai parar no Nubank');
@@ -351,13 +356,13 @@ async function chave(pg, tok, re) {
       await local.fill('#an-valor', '120'); await local.fill('.an-parte[data-pid="ela"]', ''); await local.fill('.an-parte[data-pid="p-carla"]', '');
       await local.click('[data-act="salvar-anotar"]');
       await local.waitForSelector('#anotar', { state: 'hidden' });
-      ok(/Ana.*R\$\s?60,00/.test((await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'editar: valores vazios dividem igual (120 → 60 cada)');
+      ok(/Ana.*R\$\s?60,00/.test((await local.$$eval('#resumo .pl-item', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'editar: valores vazios dividem igual (120 → 60 cada)');
       await local.click('[data-act="anotar"]');
       await local.click('[data-act="an-tipo"][data-t="pagamento"]');
       await local.fill('#an-valor', '50'); await local.selectOption('#an-pagou', 'ela');
       await local.click('[data-act="salvar-anotar"]');
       await local.waitForSelector('#anotar', { state: 'hidden' });
-      ok(/Ana.*Pagou R\$\s?50,00.*falta R\$\s?10,00/.test((await local.$$eval('#resumo .tile', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'anotar pagamento: abate da parte dela');
+      ok(/Ana.*Pagou R\$\s?50,00.*falta R\$\s?10,00/.test((await local.$$eval('#resumo .pl-item', (e) => e.map((x) => x.innerText.replace(/\n/g, ' ')))).join('|')), 'anotar pagamento: abate da parte dela');
       await local.click('#pagamentos summary');
       await local.click('#pagamentos [data-act="apagar-manual"]');
       await local.click('#pagamentos [data-act="apagar-manual"]');
@@ -535,7 +540,7 @@ async function chave(pg, tok, re) {
     const alvos = await um.$$eval('#semdono .pbtn', (bs) => bs.map((b) => b.getBoundingClientRect().height));
     ok(alvos.length && alvos.every((a) => a >= 44), 'botões de quem é com pelo menos 44 px de altura');
     ok(await um.$eval('#inp-backup', () => parseFloat(getComputedStyle(document.querySelector('#sel-fatura')).fontSize) >= 16), 'campos com letra 16 px (sem zoom no iPhone)');
-    await um.click('.tile.sem [data-act="foco-entrar"]');
+    await um.click('.pl-item.sem [data-act="foco-entrar"]');
     await um.waitForSelector('.foco-card');
     await um.screenshot({ path: DIR + '/tela-uma-por-vez.png' });
     const titulo = () => um.$eval('#semdono h2', (e) => e.textContent);
@@ -598,7 +603,7 @@ async function chave(pg, tok, re) {
     await dv.goto(BASE); await dv.waitForSelector('#vazio:not(.hidden)');
     await dv.setInputFiles('#inp-backup', DIR + '/backup-inventado.json');
     await dv.click('[data-act="confirmar-restaurar"]'); await dv.waitForSelector('#semdono:not(.hidden)');
-    const parteDe = (n) => dv.$$eval('.tile', (els, n) => { const t = els.find((e) => e.querySelector('.lbl').textContent === 'Parte de ' + n); return t ? t.querySelector('.val').textContent : null; }, n);
+    const parteDe = (n) => dv.$$eval('#resumo .pl-item', (els, n) => { const t = els.find((e) => e.querySelector('.pl-nome').textContent === n); return t ? t.querySelector('.pl-val').textContent : null; }, n);
     const regrasDv = () => dv.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('fatura-a-dois:v1') || '{}')).filter((k) => k.startsWith('regras/')).length);
     const rDv0 = await regrasDv();
     await dv.locator('#semdono .linha', { hasText: 'Livraria Imaginaria' }).locator('[data-act="abrir-div"]').click();
@@ -615,7 +620,10 @@ async function chave(pg, tok, re) {
     ok(/R\$\s?51,50/.test(await parteDe('Beto')) && /R\$\s?84,90/.test(await parteDe('Ana')), `os totais usam os valores digitados (Beto ${await parteDe('Beto')}, Ana ${await parteDe('Ana')})`);
     await esperar(300);
     ok((await regrasDv()) === rDv0, 'valores digitados não viram regra para as próximas faturas');
-    await dv.locator('.tile', { hasText: 'Parte de Beto' }).locator('[data-act="copiar"]').click(); await esperar(300);
+    ok((await dv.$$eval('#resumo [data-act="copiar"]', (e) => e.length)) === 0, 'resumo: "Copiar resumo" fica escondido até tocar no nome');
+    await dv.locator('#resumo .pl-item', { hasText: 'Beto' }).locator('.pl-row').click();
+    ok((await dv.$$eval('#resumo [data-act="copiar"]', (e) => e.length)) === 1, 'resumo: tocar no nome mostra "Copiar resumo" só dessa pessoa');
+    await dv.locator('#resumo .pl-item', { hasText: 'Beto' }).locator('[data-act="copiar"]').click(); await esperar(300);
     const resumoBeto = await dv.evaluate(() => navigator.clipboard.readText());
     ok(/Livraria Imaginaria\s+R\$\s?30,00 \(sua parte de R\$\s?45,90\)/.test(resumoBeto), 'o resumo do Beto mostra a parte dele na compra dividida');
     await dv.click('#semdono [data-act="desfazer"]');

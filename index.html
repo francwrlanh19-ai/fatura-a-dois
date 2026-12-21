@@ -82,15 +82,30 @@ textarea { width: 100%; min-height: 140px; font-size: 13px; }
 .notice { border-left: 4px solid var(--warn); }
 .notice.bad { border-left-color: var(--bad); }
 #resumo { display: grid; gap: 10px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--pc, var(--line)); border-radius: 12px;
-  padding: 12px 14px; display: grid; gap: 2px; align-content: start; }
-.tile .lbl { font-size: 13px; color: var(--muted); }
-.tile .val { font: 700 22px/1.2 var(--font-d); }
-.tile .sub { font-size: 13px; color: var(--muted); }
-.tile .btn { justify-self: start; margin-top: 6px; }
-.tile.sem { --pc: var(--warn); }
-.tile.sem.zero { --pc: var(--div); }
+/* botão "+ Adicionar" e o menu dele */
+.add-wrap { position: relative; }
+.add-menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 230px; display: grid; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.add-item { font: 600 15px/1.2 var(--font-b); color: var(--ink); background: transparent; border: 0; border-radius: 8px;
+  text-align: left; padding: 12px; min-height: 44px; cursor: pointer; display: flex; align-items: center; }
+.add-item:hover, .add-item:focus-visible { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+/* resumo: uma linha por pessoa */
+.card.plista { padding: 4px 14px; gap: 0; }
+.pl-item { border-top: 1px solid var(--line); }
+.pl-item:first-child { border-top: 0; }
+.pl-row { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome val" "sub sub"; column-gap: 12px; row-gap: 1px; padding: 11px 0; -webkit-tap-highlight-color: transparent; }
+.pl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.pl-nome { grid-area: nome; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.pl-nome::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--pc, var(--line)); flex: none; }
+.pl-val { grid-area: val; font: 700 17px/1.2 var(--font-d); font-variant-numeric: tabular-nums; text-align: right; }
+.pl-sub { grid-area: sub; font-size: 13px; color: var(--muted); padding-left: 18px; }
+.pl-row[aria-expanded] .pl-val::after { content: "▾"; font-size: 12px; color: var(--muted); margin-left: 6px; display: inline-block; transition: transform .15s; }
+.pl-row[aria-expanded="false"] .pl-val::after { transform: rotate(-90deg); }
+.pl-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px 18px; }
+.pl-item.sem { --pc: var(--warn); }
+.pl-item.sem .pl-row { cursor: default; grid-template-areas: "nome val" "sub btn"; align-items: center; }
+.pl-item.sem .btn { grid-area: btn; justify-self: end; }
 .bar { height: 8px; border-radius: 99px; overflow: hidden; display: flex; gap: 2px; }
 .bar span { display: block; height: 100%; background: var(--pc); }
 .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
@@ -177,14 +192,8 @@ button, .btn, .pbtn, .tab, summary, label { -webkit-tap-highlight-color: transpa
   header.top .controls { width: 100%; }
   #sel-fatura { flex: 1 1 200px; min-width: 0; }
   .card { padding: 14px; }
-  /* resumo em lista: uma linha por pessoa */
-  .tiles { grid-template-columns: 1fr; gap: 6px; }
-  .tile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lbl val" "sub btn"; align-items: center; column-gap: 12px; row-gap: 2px;
-    border-top-width: 1px; border-left: 5px solid var(--pc, var(--line)); padding: 10px 12px; }
-  .tile .lbl { grid-area: lbl; font-size: 14px; font-weight: 600; color: var(--ink); }
-  .tile .val { grid-area: val; font-size: 19px; text-align: right; }
-  .tile .sub { grid-area: sub; }
-  .tile .btn { grid-area: btn; margin-top: 0; justify-self: end; }
+  /* menu do "+ Adicionar" abre para a direita, dentro da tela */
+  .add-menu { left: 0; right: auto; }
   /* botões de quem é: grade com alvo grande */
   .ln-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .pbtn { min-height: 44px; padding: 8px 6px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -202,14 +211,8 @@ html.celular {
   header.top .controls { width: 100%; }
   #sel-fatura { flex: 1 1 200px; min-width: 0; }
   .card { padding: 14px; }
-  /* resumo em lista: uma linha por pessoa */
-  .tiles { grid-template-columns: 1fr; gap: 6px; }
-  .tile { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lbl val" "sub btn"; align-items: center; column-gap: 12px; row-gap: 2px;
-    border-top-width: 1px; border-left: 5px solid var(--pc, var(--line)); padding: 10px 12px; }
-  .tile .lbl { grid-area: lbl; font-size: 14px; font-weight: 600; color: var(--ink); }
-  .tile .val { grid-area: val; font-size: 19px; text-align: right; }
-  .tile .sub { grid-area: sub; }
-  .tile .btn { grid-area: btn; margin-top: 0; justify-self: end; }
+  /* menu do "+ Adicionar" abre para a direita, dentro da tela */
+  .add-menu { left: 0; right: auto; }
   /* botões de quem é: grade com alvo grande */
   .ln-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .pbtn { min-height: 44px; padding: 8px 6px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -340,8 +343,13 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     <div class="controls">
       <label for="sel-fatura" class="muted small">Fatura</label>
       <select id="sel-fatura" aria-label="Escolher fatura"></select>
-      <label class="btn primary" id="lbl-upload" for="inp-file">Subir CSV do Nubank</label>
-      <button type="button" class="btn" id="btn-anotar" data-act="anotar">+ Anotar compra</button>
+      <div class="add-wrap" id="add-wrap">
+        <button type="button" class="btn primary" id="btn-add" data-act="add-menu" aria-expanded="false" aria-controls="add-menu">+ Adicionar</button>
+        <div class="add-menu hidden" id="add-menu">
+          <label class="add-item" id="lbl-upload" for="inp-file">Subir CSV do Nubank</label>
+          <button type="button" class="add-item" id="btn-anotar" data-act="anotar">Anotar compra à mão</button>
+        </div>
+      </div>
       <input id="inp-file" type="file" accept=".csv,text/csv" class="hidden">
       <input id="inp-backup" type="file" accept=".json,application/json" class="hidden">
     </div>
@@ -370,8 +378,8 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   <section id="vazio" class="card hidden">
     <h2>Nenhuma fatura ainda</h2>
     <p>No app do Nubank, abra a fatura, exporte em CSV e suba o arquivo aqui. O app separa sozinho o que já conhece e pergunta só o resto.</p>
-    <p class="muted small">Cartão sem CSV (Bradesco, cartão da mãe)? Use “+ Anotar compra” lá em cima.</p>
-    <div class="drop" id="drop1">Arraste o CSV para cá ou use o botão “Subir CSV da fatura”.</div>
+    <p class="muted small">Cartão sem CSV (Bradesco, cartão da mãe)? Toque em “+ Adicionar” lá em cima e escolha “Anotar compra à mão”.</p>
+    <div class="drop" id="drop1">Arraste o CSV para cá ou toque em “+ Adicionar” e escolha “Subir CSV do Nubank”.</div>
     <div class="controls"><label class="btn" for="inp-backup">Restaurar um backup</label></div>
     <p class="muted small">Já usava o app em outro celular? Toque em “Restaurar um backup” e escolha o arquivo .json.</p>
     <p id="vazio-dica" class="muted small hidden">Não está vendo a fatura que já foi lançada? Seu acesso pode ser só de visualização. Peça para quem criou o app te convidar por e-mail com permissão de edição (“Pode editar”).</p>
@@ -389,7 +397,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 
   <footer>
     <p id="rodape-dados">Os dados ficam guardados só neste celular, dentro do navegador. Nada vai pra internet. Faça um backup de vez em quando (em “Backup”, lá embaixo) e guarde o arquivo.</p>
-    <p>As outras pessoas não precisam abrir o app: use “Copiar resumo” e mande a parte de cada uma.</p>
+    <p>As outras pessoas não precisam abrir o app: toque no nome de cada uma, use “Copiar resumo” e mande a parte dela.</p>
   </footer>
 </div>
 
@@ -418,7 +426,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     pessoas: [{ id: "ele", nome: "Ele" }, { id: "ela", nome: "Ela" }], dona: "ela", temPessoas: false,
     regras: new Map(), faturas: new Map(), atual: null, sug: new Map(), lembrar: true,
     carregou: { faturas: false, regras: false }, lento: false, aiBusy: false, aiMsg: "",
-    upload: null, uploadErro: "", erroEscrita: "", abrirDiv: null, copiado: null, textoCopia: null, removendo: null,
+    upload: null, uploadErro: "", erroEscrita: "", abrirDiv: null, pessoaAberta: null, copiado: null, textoCopia: null, removendo: null,
     podeEscrever: null, souDono: null, salvandoUpload: false, uploadTitulo: "", soLeitura: false,
     view: ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa" }[location.hash] || "separar"), cartoes: [], anotar: null, apagando: null, filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
   };
@@ -1122,7 +1130,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     fill(el,
       h("div", { class: "row-between" }, h("h2", { text: editar ? "Editar" : "Anotar compra" }),
         h("button", { type: "button", class: "btn small-btn", "data-act": "fechar-anotar", text: "Cancelar" })),
-      editar ? null : h("p", { class: "muted small", text: "Para os cartões que não têm CSV, como o Bradesco e o cartão da mãe. O Nubank continua pelo “Subir CSV”." }),
+      editar ? null : h("p", { class: "muted small", text: "Para os cartões que não têm CSV, como o Bradesco e o cartão da mãe. O Nubank continua por “+ Adicionar” → “Subir CSV do Nubank”." }),
       h("div", { class: "campo" }, h("span", { text: "Cartão" }),
         h("div", { class: "an-chips", id: "an-cartoes" },
           S.cartoes.map((c) => h("button", { type: "button", class: "fchip", "data-act": "an-cartao", "data-c": c.id, "aria-pressed": String(!a.novo && a.cartao === c.id), disabled: editar, text: `${c.nome} (de ${nome(c.dona)})` })),
@@ -1339,6 +1347,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     desenharAnotar();
     sel.disabled = !ids.length;
     $("#lbl-upload").classList.toggle("hidden", S.readOnly || !S.db);
+    $("#add-wrap").classList.toggle("hidden", S.readOnly || !S.db);
+    if (S.readOnly || !S.db) fecharMenuAdd();
 
     const av = $("#aviso"); const msgs = [];
     if (S.semDb) msgs.push("Este navegador não deixou o app guardar dados. Se estiver numa aba anônima, abra numa aba normal.");
@@ -1431,26 +1441,30 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (naGraf) renderGraficos(f, t);
     if (naCompras) { renderCompras(fid, f); desenharAjustes(); desenharNuvem(); return; }
 
-    // resumo
-    const tiles = S.pessoas.map((p) => {
+    // resumo: uma linha por pessoa; tocar no nome mostra "Copiar resumo"
+    if (S.pessoaAberta && !S.pessoas.some((p) => p.id === S.pessoaAberta)) S.pessoaAberta = null;
+    const linhasPessoa = S.pessoas.map((p) => {
       const parte = t.parte[p.id] || 0, pago = t.pagos[p.id] || 0;
       let sub;
       if (p.id === donaDe(fid)) sub = "Dona do cartão";
       else if (!parte && !pago) sub = "Nada nesta fatura";
       else sub = pago > 0 ? `Pagou ${fmt(pago)} · falta ${fmt(r2(parte - pago))}` : `Falta devolver ${fmt(parte)}`;
-      return h("div", { class: "tile", style: `${estilo(p.id)}` },
-        h("span", { class: "lbl", text: `Parte de ${p.nome}` }), h("span", { class: "val", text: fmt(parte) }), h("span", { class: "sub", text: sub }),
-        h("button", { type: "button", class: "btn small-btn", "data-act": "copiar", "data-pid": p.id, text: S.copiado === p.id ? "Copiado!" : "Copiar resumo" }));
+      const aberta = S.pessoaAberta === p.id;
+      return h("div", { class: "pl-item", style: `${estilo(p.id)}`, "data-pid": p.id },
+        h("button", { type: "button", class: "pl-row", "data-act": "pessoa-abrir", "data-pid": p.id, "aria-expanded": String(aberta) },
+          h("span", { class: "pl-nome", text: p.nome }), h("span", { class: "pl-val", text: fmt(parte) }), h("span", { class: "pl-sub", text: sub })),
+        aberta ? h("div", { class: "pl-acts" },
+          h("button", { type: "button", class: "btn small-btn", "data-act": "copiar", "data-pid": p.id, text: S.copiado === p.id ? "Copiado!" : "Copiar resumo" })) : null);
     });
-    tiles.push(h("div", { class: "tile sem" + (t.nSem ? "" : " zero") }, h("span", { class: "lbl", text: "Sem dono" }), h("span", { class: "val", text: fmt(t.sem) }),
-      h("span", { class: "sub", text: t.nSem ? `${t.nSem} compra${t.nSem > 1 ? "s" : ""} para decidir` : "Tudo separado" }),
-      t.nSem && !S.readOnly && !S.foco ? h("button", { type: "button", class: "btn small-btn", "data-act": "foco-entrar", text: "Separar agora" }) : null));
+    if (t.nSem) linhasPessoa.push(h("div", { class: "pl-item sem" },
+      h("div", { class: "pl-row" }, h("span", { class: "pl-nome", text: "Sem dono" }), h("span", { class: "pl-val", text: fmt(t.sem) }),
+        h("span", { class: "pl-sub", text: `${t.nSem} compra${t.nSem > 1 ? "s" : ""} para decidir` }),
+        !S.readOnly && !S.foco ? h("button", { type: "button", class: "btn small-btn", "data-act": "foco-entrar", text: "Separar agora" }) : null)));
     const pct = (x) => (t.tot > 0 ? Math.max(0, Math.min(100, (x / t.tot) * 100)) : 0);
     fill($("#resumo"), avisoRepetida(fid, f),
-      h("div", { class: "tiles" }, tiles),
+      h("div", { class: "card plista" }, linhasPessoa),
       h("div", { class: "card" },
-        h("div", { class: "row-between" }, h("span", { class: "muted small", text: `Total das compras: ${fmt(t.tot)}` }),
-          h("span", { class: "small controls" }, S.pessoas.map((p) => h("span", { class: "chip", style: `${estilo(p.id)}`, text: p.nome })))),
+        h("span", { class: "muted small", text: `Total das compras: ${fmt(t.tot)}` }),
         h("div", { class: "bar", role: "img", "aria-label": "Divisão: " + S.pessoas.map((p) => `${p.nome} ${fmt(t.parte[p.id])}`).join(", ") + `, sem dono ${fmt(t.sem)}` },
           S.pessoas.map((p) => h("span", { style: `${estilo(p.id)};width:${pct(t.parte[p.id])}%` })),
           t.sem > 0 ? h("span", { style: `--pc:var(--sem);width:${pct(t.sem)}%` }) : null)));
@@ -1531,7 +1545,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           h("input", { type: "text", id: "inp-nova-pessoa", placeholder: "Nome, ex.: Vanesca", maxlength: 30, "aria-label": "Nome da nova pessoa" }),
           h("button", { type: "submit", class: "btn", text: "Adicionar pessoa" })) : h("p", { class: "muted small", text: `Máximo de ${MAX_PESSOAS} pessoas.` })),
       h("details", { "data-abre": "cartoes", open: S.abertos.has("cartoes") ? true : null }, h("summary", null, h("span", { class: "s-left", text: `Cartões (${S.cartoes.length + 1})` })),
-        h("p", { class: "muted small", text: "O Nubank vem pelo CSV. Os outros são anotados à mão em “+ Anotar compra”. A dona de cada cartão não aparece com valor a devolver nas faturas dele." }),
+        h("p", { class: "muted small", text: "O Nubank vem pelo CSV. Os outros são anotados à mão em “+ Adicionar” → “Anotar compra à mão”. A dona de cada cartão não aparece com valor a devolver nas faturas dele." }),
         h("ul", { class: "lista-simples" },
           h("li", null, h("span", null, "Nubank ", h("span", { class: "muted small", text: `· de ${nome(S.dona)} (escolha em Pessoas)` }))),
           S.cartoes.map((c) => {
@@ -1961,8 +1975,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   function desenharNuvemStatus() {
     const el = $("#nuvem-status");
     if (!NV.ativo || !S.db) { el.classList.add("hidden"); return; }
-    el.classList.remove("hidden");
     const pend = nPend(), mudou = NV.alteradoEm ? " Última mudança: " + quando(NV.alteradoEm) + "." : "";
+    // tudo salvo: a faixa some; ela só aparece ao carregar, ao salvar, com erro ou para quem só vê
+    const salvo = !NV.erro && NV.pronto && !!NV.token && !NV.enviando && !NV.testando && !pend;
+    el.classList.toggle("hidden", salvo);
     let txt;
     if (NV.erro) txt = textoErroNuvem(NV.erro);
     else if (!NV.pronto) txt = "Carregando a fatura compartilhada…";
@@ -2329,7 +2345,14 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa" }[location.hash] || "separar"); render(); });
 
   // ---------- eventos ----------
+  function fecharMenuAdd() {
+    const m = $("#add-menu"); if (!m || m.classList.contains("hidden")) return;
+    m.classList.add("hidden"); $("#btn-add").setAttribute("aria-expanded", "false");
+  }
   document.addEventListener("click", (ev) => {
+    if (!ev.target.closest("#btn-add")) {
+      if (ev.target.closest("#add-menu")) setTimeout(fecharMenuAdd, 0); else fecharMenuAdd();
+    }
     const b = ev.target.closest("[data-act]"); if (!b || b.disabled) return;
     const act = b.dataset.act; const fid = b.dataset.fid; const i = Number(b.dataset.i);
     if (act === "dono") {
@@ -2347,6 +2370,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       atualizarSomaDivisao(box);
     }
     else if (act === "fechar-div") { S.abrirDiv = null; render(); }
+    else if (act === "add-menu") { const m = $("#add-menu"); const abrir = m.classList.contains("hidden"); m.classList.toggle("hidden", !abrir); b.setAttribute("aria-expanded", String(abrir)); }
+    else if (act === "pessoa-abrir") { const pid = b.dataset.pid; S.pessoaAberta = S.pessoaAberta === pid ? null : pid; render(); }
     else if (act === "anotar") abrirAnotar(null);
     else if (act === "editar-manual") abrirAnotar(fid, i);
     else if (act === "apagar-manual") apagarManual(fid, i);
