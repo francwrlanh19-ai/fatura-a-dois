@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wealth</title>
 <meta name="apple-mobile-web-app-title" content="Wealth">
-<meta name="theme-color" content="#1E6B57">
+<meta name="theme-color" content="#1F5E4B">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="wealth-192.png">
 <link rel="apple-touch-icon" href="wealth-180.png">
@@ -15,12 +15,13 @@
 <style>
 /* Layout: uma coluna; resumo por pessoa no topo, "sem dono" logo abaixo como a tarefa do dia. */
 :root {
-  --bg: #F3F5F2;
+  --bg: #F7F5EF;
   --surface: #FFFFFF;
-  --ink: #18201D;
-  --muted: #5A6762;
-  --line: #DAE2DD;
-  --accent: #1E6B57;
+  --ink: #1C211E;
+  --muted: #63695F;
+  --line: #E5E1D6;
+  --accent: #1F5E4B;
+  --gold: #C9971F;
   --accent-ink: #FFFFFF;
   --div: #5C7A1C;
   --warn: #9A5B06;
@@ -37,7 +38,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1412; --surface: #18201C; --ink: #E6EEE9; --muted: #98A6A0; --line: #2A3530;
-    --accent: #58BA9A; --accent-ink: #0A1310; --div: #AECB5E; --warn: #E3A63F; --bad: #F2776C; --on-pc: #0F1412;
+    --accent: #D4AF4F; --accent-ink: #14110A; --gold: #D4AF4F; --div: #AECB5E; --warn: #E3A63F; --bad: #F2776C; --on-pc: #0F1412;
     --c0: #3987e5; --c1: #d95926; --c2: #199e70; --c3: #c98500; --c4: #d55181; --c5: #008300; --c6: #9085e9; --c7: #e66767;
     --t3: #ffffff; --sem: #5c5b56; --div-t: #0F1412;
     color-scheme: dark;
@@ -45,7 +46,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #0F1412; --surface: #18201C; --ink: #E6EEE9; --muted: #98A6A0; --line: #2A3530;
-  --accent: #58BA9A; --accent-ink: #0A1310; --div: #AECB5E; --warn: #E3A63F; --bad: #F2776C; --on-pc: #0F1412;
+  --accent: #D4AF4F; --accent-ink: #14110A; --gold: #D4AF4F; --div: #AECB5E; --warn: #E3A63F; --bad: #F2776C; --on-pc: #0F1412;
   --c0: #3987e5; --c1: #d95926; --c2: #199e70; --c3: #c98500; --c4: #d55181; --c5: #008300; --c6: #9085e9; --c7: #e66767;
   --t3: #ffffff; --sem: #5c5b56; --div-t: #0F1412;
   color-scheme: dark;
@@ -224,6 +225,72 @@ html.celular {
   .foco-desc { font-size: 18px; }
 }
 
+#mes { display: grid; gap: 12px; }
+.mc-mesnav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+.mc-mesnav button { border: 0; background: transparent; color: var(--ink); font: 700 24px/1 var(--font-b); height: 46px; border-radius: 10px; cursor: pointer; }
+.mc-mesnav .mc-mes { text-align: center; font: 700 19px/1.2 var(--font-d); }
+.mc-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.mc-sub .tab { padding: 12px 6px; }
+.mc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mc-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; align-content: start; text-align: left; font: inherit; color: inherit; }
+button.mc-tile { cursor: pointer; }
+.mc-tile .lbl { font-size: 13px; color: var(--muted); }
+.mc-tile .val { font: 700 21px/1.2 var(--font-d); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mc-tile .sub { font-size: 13px; color: var(--muted); }
+.mc-tile.grande { grid-column: 1 / -1; border-left: 5px solid var(--gold, #C9971F); }
+.mc-tile.grande .val { font-size: 28px; }
+.mc-tile .val.neg { color: var(--bad); } .mc-tile .val.pos { color: var(--accent); }
+.mc-prog { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.mc-prog span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold, #C9971F)); border-radius: 99px; }
+.mc-grupo-tit { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.mc-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.mc-conta { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.mc-conta:first-child { border-top: 0; }
+.mc-chk { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); color: transparent; font: 800 20px/1 var(--font-b); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.mc-chk[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mc-info { border: 0; background: transparent; color: inherit; text-align: left; padding: 4px 0; cursor: pointer; display: grid; gap: 1px; min-width: 0; font: inherit; }
+.mc-desc { font-weight: 600; overflow-wrap: anywhere; }
+.mc-meta-l { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mc-meta-l .atraso { color: var(--bad); font-weight: 700; } .mc-meta-l .hoje { color: var(--warn); font-weight: 700; }
+.mc-val { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mc-conta.paga .mc-desc, .mc-conta.paga .mc-val { color: var(--muted); }
+.mc-conta.paga .mc-desc { text-decoration: line-through; }
+.mc-tag { display: inline-block; margin-left: 6px; font-size: 11.5px; font-weight: 700; color: #B07A12; border: 1px solid currentColor; border-radius: 99px; padding: 0 7px; }
+.mc-tag.casa { color: var(--accent); } .mc-tag.meu { color: var(--muted); }
+.mc-formas { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-formas button { font: 600 15px/1 var(--font-b); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+.mc-formas button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mc-hbars { display: grid; gap: 10px; }
+.mc-hbar { display: grid; gap: 4px; }
+.mc-hbar .top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.mc-hbar .top b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mc-hbar .top small { color: var(--muted); font-weight: 500; }
+.mc-hbar .trilho { height: 12px; border-radius: 99px; background: color-mix(in srgb, var(--line) 70%, transparent); overflow: hidden; }
+.mc-hbar .barra { height: 100%; border-radius: 99px; background: var(--accent); width: max(3px, calc(100% * var(--f))); }
+.mc-hbar.atual .barra { background: #C9971F; }
+.mc-meta { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.mc-meta .top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.mc-fab { position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  font: 700 17px/1 var(--font-b); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 99px; padding: 0 22px; height: 58px; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
+body[data-view="mes"] .wrap { padding-bottom: 96px; }
+.mc-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.mc-folha { background: var(--bg); width: min(640px, 100%); max-height: 94vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.mc-campo { display: grid; gap: 5px; }
+.mc-campo > span { font-size: 14px; font-weight: 600; }
+.mc-campo input, .mc-campo select, .mc-campo textarea { width: 100%; }
+.mc-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc-toggle { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; min-height: 44px; }
+.mc-toggle input { width: 24px; height: 24px; accent-color: var(--accent); }
+.mc-acoes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.mc-acoes .btn.primary { min-height: 52px; font-size: 17px; }
+.btn.perigo { color: var(--bad); }
+.mc-aviso { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); width: min(520px, calc(100% - 24px)); padding: 12px 14px; border-radius: 12px; background: var(--ink); color: var(--bg); box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.boas-vindas { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: grid; place-items: center; padding: 24px; }
+.bv-caixa { width: min(420px, 100%); display: grid; gap: 14px; justify-items: center; text-align: center; }
+.bv-caixa img { border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.bv-caixa h1 { font: 700 34px/1.1 var(--font-d); margin: 0; }
+.bv-caixa .btn.primary { width: 100%; min-height: 54px; font-size: 17px; }
+.bv-depois { background: transparent; border: 0; color: var(--muted); text-decoration: underline; }
 .atualizar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 24px)); box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
 .atualizar .btn { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); }
@@ -290,7 +357,9 @@ label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 1
 #casa.hidden { display: none !important; }
 #casa-frame { width: 100%; height: calc(100dvh - 170px); min-height: 560px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
 body[data-view="casa"] header.top .controls, body[data-view="casa"] #nuvem-status { display: none !important; }
-body[data-view="mes"] header.top .controls { display: none !important; }
+body[data-view="mes"] header.top .controls, body[data-view="mes"] nav#abas { display: none !important; }
+html, body { overflow-x: hidden; }
+.wrap > * { min-width: 0; }
 #mes { display: grid; gap: 12px; }
 #mes h2 { font: 700 17px/1.2 var(--font-d); margin: 0 0 8px; }
 .pl-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -373,7 +442,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   <header class="top">
     <div class="top-left">
       <h1>Wealth</h1>
-      <p class="muted small">Seu orçamento do mês: quanto entrou, quanto saiu, contas e metas. A fatura do cartão dividida fica na aba Cartão.</p>
+      <p class="muted small">Anote as despesas do mês e veja quanto sobra.</p>
     </div>
     <div class="controls">
       <label for="sel-fatura" class="muted small">Fatura</label>
@@ -440,6 +509,19 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     <p class="controls"><button type="button" class="btn small-btn" id="btn-instalar">Instalar no celular</button>
       <button type="button" class="btn small-btn" id="btn-versao">Procurar atualização</button> <span id="versao-msg" class="small" role="status"></span></p>
   </footer>
+  <button type="button" id="mc-fab" class="mc-fab hidden" data-act="pl-nova">+ Nova conta</button>
+  <div id="mc-fundo" class="mc-fundo hidden"></div>
+  <div id="boas-vindas" class="boas-vindas hidden" role="dialog" aria-modal="true" aria-labelledby="bv-tit">
+    <div class="bv-caixa">
+      <img src="wealth-192.png" alt="" width="96" height="96">
+      <h1 id="bv-tit">Wealth</h1>
+      <p>Seu orçamento do mês, suas metas e a fatura do cartão dividida com a família.</p>
+      <p class="small muted" id="bv-convite"></p>
+      <button type="button" class="btn primary" id="bv-google" data-act="bv-google">Entrar com Google</button>
+      <p class="small txt-erro" id="bv-erro"></p>
+      <button type="button" class="btn small-btn bv-depois" id="bv-depois" data-act="bv-depois">Agora não</button>
+    </div>
+  </div>
   <div id="atualizar" class="atualizar hidden" role="status">
     <span>Tem uma versão nova do app.</span>
     <button type="button" class="btn primary small-btn" id="btn-atualizar">Atualizar</button>
@@ -521,7 +603,11 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   function partesDivisao(l) {
     const ids = divisaoDe(l); if (!ids) return null;
     const p = partesValidas(l);
-    return ids.map((id) => ({ pid: id, v: p ? p[id] : l.valor / ids.length }));
+    if (p) return ids.map((id) => ({ pid: id, v: p[id] }));
+    const cada = Math.round((l.valor / ids.length) * 100) / 100;
+    const out = ids.map((id) => ({ pid: id, v: cada }));
+    if (out.length) out[0].v = Math.round((l.valor - cada * (ids.length - 1)) * 100) / 100;
+    return out;
   }
   function escalarPartes(partes, de, para) {
     const ks = partes ? Object.keys(partes) : [];
@@ -1414,6 +1500,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     av.classList.toggle("bad", S.semDb || (S.readOnly && !S.soLeitura));
     desenharNuvemStatus();
     desenharDesfazer();
+    desenharBoasVindas();
     $("#rodape-dados").textContent = CT.ativo
       ? `Os dados do grupo “${CT.nomeGrupo || "da sua casa"}” ficam na sua conta (Firebase, do Google) e numa cópia neste celular. Só quem está no grupo vê.`
       : NV.ativo
@@ -1802,7 +1889,12 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   // GitHub
   function cabecalhos(comChave) { const c = { Accept: "application/vnd.github+json" }; if (comChave && NV.token) c.Authorization = "Bearer " + NV.token; return c; }
-  async function pedir(url, op) { try { return await fetch(url, op); } catch (_) { throw { code: "rede" }; } }
+  // pedido ao GitHub com tempo máximo: sem resposta em 20 s, conta como sem internet (antes a faixa ficava em "Carregando…" para sempre)
+  async function pedir(url, op) {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), 20000) : null;
+    try { return await fetch(url, ctl ? { ...(op || {}), signal: ctl.signal } : op); } catch (_) { throw { code: "rede" }; } finally { if (t) clearTimeout(t); }
+  }
   async function lerRemoto() {
     let comChave = !!NV.token, res;
     for (;;) {
@@ -2326,8 +2418,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   }
   async function acaoConta(fn) {
     if (CT.ocupado) return;
-    CT.ocupado = true; CT.erro = ""; CT.msg = ""; desenharConta();
-    try { await fn(); } catch (e) { CT.erro = e.code; } finally { CT.ocupado = false; desenharConta(); }
+    CT.ocupado = true; CT.erro = ""; CT.msg = ""; desenharConta(); desenharBoasVindas();
+    try { await fn(); } catch (e) { CT.erro = e.code; } finally { CT.ocupado = false; desenharConta(); desenharBoasVindas(); if (S.view === "mes") desenharMes(); }
   }
   function confirmarConta() {
     const q = CT.confirmar; CT.confirmar = null;
@@ -2342,7 +2434,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   function desenharConta() {
     const el = $("#conta");
-    const mostrar = CT.ligado && !!S.db && (S.view === "separar" || (S.view === "mes" && !!CT.usuario));
+    const mostrar = CT.ligado && !!S.db && (S.view === "separar" || (S.view === "mes" && !!CT.usuario && PL.sub === "ajustes"));
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { CT.assinatura = ""; return; }
     const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.ocupado,
@@ -2428,27 +2520,35 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       ...[].concat(corpo)));
   }
 
-  // ---------- planejamento do mês (aba "Mês") ----------
-  // Precisa da conta. Dois espaços: "Só meu" (grupo privado, usuarios/{uid}.privado) e "Da casa" (o grupo em uso neste celular).
-  // Documentos, um por item, para duas pessoas não apagarem a mudança uma da outra:
-  //   orcamento/l~<id>  { tipo: "entrada"|"gasto", mes: "AAAA-MM", nome, valor, categoria }
-  //   orcamento/pago~<mes>~<idConta>  { tipo: "pago", mes, conta }
-  //   orcamento/limite~<slug>  { tipo: "limite", categoria, valor }
-  //   contas/<id>  { nome, valor, dia, categoria, desde: "AAAA-MM" }       conta fixa de todo mês
-  //   metas/<id>   { nome, alvo, guardado }
+  // ---------- orçamento do mês (aba "Mês", a tela inicial) ----------
+  // Funciona como o app Minhas contas: contas do mês com "já paga", renda, sobra e resumo por categoria.
+  // Precisa da conta. Dois espaços: "Só meu" (grupo privado da pessoa, usuarios/{uid}.privado) e "Da casa" (o grupo em uso no celular).
+  // Um documento por item, para duas pessoas não apagarem a mudança uma da outra:
+  //   orcamento/c~<id>             { tipo: "conta", mes: "AAAA-MM", data, desc, cat, forma, valor, obs, pago }   conta do mês
+  //   contas/<id>                  { desc, valor, dia, cat, forma, desde: "AAAA-MM" }                          conta que se repete todo mês
+  //   orcamento/pago~<mes>~<id>    { tipo: "pago", mes, conta }   "já paga" da conta que se repete e da parte do cartão
+  //   orcamento/renda~<mes>        { tipo: "renda", mes, valor, guardado }
+  //   metas/<id>                   { nome, alvo, guardado }
+  //   config/eu (no Só meu)        { porGrupo: { gid: pid } }   quem a pessoa é na fatura do cartão
+  // Versões anteriores gravaram orcamento/l~<id> com tipo "gasto" (lido como conta paga) ou "entrada" (somado à renda).
   const K_EU = "fatura-a-dois:eu";
-  const CATS_PL = ["Moradia", "Mercado", "Comida fora", "Transporte", "Contas da casa", "Saúde", "Educação", "Lazer", "Assinaturas e celular", "Roupas", "Igreja e doações", "Outros"];
+  const CATS_PL = ["Casa", "Supermercado", "Comida fora", "Saúde", "Transporte", "Carro", "Escola e família", "Igreja e doações", "Atividades", "Cartão de crédito", "Empréstimos", "Vestuário e beleza", "Lazer", "Assinaturas", "Outros"];
+  const FORMAS_PL = ["Pix", "Crédito", "Débito", "Dinheiro", "Boleto"];
+  const MESES_C = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const mesDe = (dt) => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
-  const PL = { mes: mesDe(new Date()), filtro: "tudo", priv: "", privDocs: {}, privPronto: false, parar: null, carregando: false, erro: "", form: "gasto", msg: "", guardar: null };
+  const PL = { mes: mesDe(new Date()), filtro: "tudo", sub: "contas", priv: "", privDocs: {}, privPronto: false, parar: null, carregando: false, erro: "",
+    edit: null, abrirRenda: false, guardar: null, aviso: "", importou: null };
   const idNovo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const slugPL = (x) => norm(x).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "x";
   function numero(s) {
-    const t = String(s || "").trim().replace(/\s|R\$/g, "");
+    const t = String(s === undefined || s === null ? "" : s).trim().replace(/\s|R\$/g, "");
+    if (!t) return NaN;
     const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
     return Number.isFinite(n) ? r2(n) : NaN;
   }
-  function nomeMes(m) { const [y, mm] = m.split("-").map(Number); return MESES_L[mm - 1] + " de " + y; }
+  const campoValor = (v) => (typeof v === "number" && isFinite(v) ? v.toFixed(2).replace(".", ",") : "");
+  function nomeMes(m) { const [y, mm] = m.split("-").map(Number); return MESES_C[mm - 1] + " " + y; }
   function outroMes(m, k) { const [y, mm] = m.split("-").map(Number); return mesDe(new Date(y, mm - 1 + k, 1)); }
+  const diaMesBR = (iso) => { const [, m, d] = String(iso || "").split("-"); return d && m ? `${d}/${m}` : ""; };
   const temCasa = () => CT.ativo && !!S.db;
   function iniciarPlanner() {
     if (!CT.api || !CT.usuario || PL.priv || PL.carregando) return;
@@ -2467,22 +2567,30 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   function reiniciarPlanner() { if (PL.parar) PL.parar(); PL.parar = null; PL.priv = ""; PL.privDocs = {}; PL.privPronto = false; }
   function docsDe(onde) { return onde === "casa" ? (temCasa() ? S.db.exportar() : {}) : PL.privDocs; }
   function itensDe(onde, mes) {
-    const o = { entradas: [], gastos: [], contas: [], metas: [], limites: [], pagas: new Map() };
+    const o = { contas: [], metas: [], renda: null, guardado: 0, rendaDoc: null };
+    const pagas = new Map(), fixas = [];
     for (const [k, v] of Object.entries(docsDe(onde))) {
       const col = k.split("/")[0], id = k.slice(col.length + 1);
       if (!v || typeof v !== "object") continue;
       if (col === "orcamento") {
-        if (v.tipo === "entrada" && v.mes === mes) o.entradas.push({ ...v, id, onde, caminho: k });
-        else if (v.tipo === "gasto" && v.mes === mes) o.gastos.push({ ...v, id, onde, caminho: k });
-        else if (v.tipo === "pago" && v.mes === mes) o.pagas.set(String(v.conta), k);
-        else if (v.tipo === "limite") o.limites.push({ ...v, id, onde, caminho: k });
-      } else if (col === "contas") { if (!v.desde || v.desde <= mes) o.contas.push({ ...v, id, onde, caminho: k }); }
+        if (v.tipo === "conta" && v.mes === mes) o.contas.push({ ...v, id, onde, caminho: k, cat: v.cat || "Outros" });
+        else if (v.tipo === "gasto" && v.mes === mes) o.contas.push({ id, onde, caminho: k, mes, data: "", desc: v.nome || "Gasto", cat: v.categoria || "Outros", forma: "", valor: Number(v.valor) || 0, obs: "", pago: true, antigo: true });
+        else if (v.tipo === "entrada" && v.mes === mes) o.renda = r2((o.renda || 0) + (Number(v.valor) || 0));
+        else if (v.tipo === "renda" && v.mes === mes) { if (typeof v.valor === "number") o.renda = r2((o.renda || 0) + v.valor); o.guardado = r2(o.guardado + (Number(v.guardado) || 0)); o.rendaDoc = { ...v, caminho: k }; }
+        else if (v.tipo === "pago" && v.mes === mes) pagas.set(String(v.conta), k);
+      } else if (col === "contas") { if (!v.desde || v.desde <= mes) fixas.push({ ...v, id, caminho: k }); }
       else if (col === "metas") o.metas.push({ ...v, id, onde, caminho: k });
     }
-    for (const c of o.contas) { c.pago = o.pagas.get(c.id) || ""; }
+    for (const f of fixas) {
+      const [y, m] = mes.split("-").map(Number), ult = new Date(y, m, 0).getDate();
+      const dia = Math.min(ult, Math.max(1, Number(f.dia) || 1));
+      o.contas.push({ id: f.id, onde, caminho: f.caminho, fixa: true, mes, data: `${mes}-${String(dia).padStart(2, "0")}`, desc: f.desc || f.nome || "Conta", cat: f.cat || f.categoria || "Outros",
+        forma: f.forma || "", valor: Number(f.valor) || 0, obs: "todo mês", pago: pagas.has(f.id), pagoDoc: pagas.get(f.id) || "" });
+    }
+    o.pagas = pagas;
     return o;
   }
-  // a parte de quem usa este celular nas faturas de cartão que vencem no mês
+  // quem usa este celular, na fatura do cartão
   function euNaFatura() {
     const d = PL.privDocs["config/eu"], g = CT.gid || "local";
     const v = d && d.porGrupo && typeof d.porGrupo[g] === "string" ? d.porGrupo[g] : lsLer(K_EU);
@@ -2493,18 +2601,26 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (PL.priv) { const d = PL.privDocs["config/eu"] || {}; const pg = { ...(d.porGrupo || {}) }; pg[CT.gid || "local"] = pid || ""; gravarPL("meu", "config/eu", { porGrupo: pg }); }
     desenharMes();
   }
-  function cartaoNoMes(mes) {
-    const eu = euNaFatura();
-    if (!eu || !pessoa(eu)) return null;
-    let tot = 0; const cats = new Map();
-    for (const f of S.faturas.values()) {
+  // As faturas de cartão que vencem no mês viram contas no "Só meu": a parte da pessoa, ou a fatura inteira com "a receber" se ela é a dona do cartão.
+  function contasDoCartao(mes, pagas) {
+    const eu = euNaFatura(); if (!eu) return [];
+    const out = [];
+    for (const [fid, f] of S.faturas) {
       const b = mesBase(f);
       if (b.y + "-" + String(b.m).padStart(2, "0") !== mes) continue;
-      const d = dadosCategorias(f, eu);
-      for (const x of d.arr) cats.set(x.c, r2((cats.get(x.c) || 0) + x.v));
-      tot += d.tot;
+      const t = totais(f), dona = donaDe(fid), c = cartao(cartaoIdDe(fid));
+      const id = "cartao:" + fid, venc = /^\d{4}-\d{2}-\d{2}$/.test(f.vencimento || "") ? f.vencimento : "";
+      const base = { id, onde: "meu", cartao: true, fid, mes, data: venc, cat: "Cartão de crédito", forma: "Crédito", pagoDoc: pagas.get(id) || "" };
+      if (eu === dona) {
+        const deve = S.pessoas.filter((p) => p.id !== dona && (t.parte[p.id] || 0) - (t.pagos[p.id] || 0) > 0.004).map((p) => `${p.nome} ${fmt(r2(t.parte[p.id] - (t.pagos[p.id] || 0)))}`);
+        if (t.tot > 0.004) out.push({ ...base, desc: `Fatura ${c.nome}`, valor: r2(t.tot), obs: deve.length ? "a receber: " + deve.join(", ") : "", pago: !!base.pagoDoc });
+      } else if ((t.parte[eu] || 0) > 0.004) {
+        const v = r2(t.parte[eu]), pg = r2(t.pagos[eu] || 0);
+        out.push({ ...base, desc: `${c.nome}: sua parte`, valor: v, obs: pg > 0.004 ? `devolveu ${fmt(pg)}` + (pg < v - 0.004 ? `, falta ${fmt(r2(v - pg))}` : "") : `devolver para ${nome(dona)}`,
+          pago: !!base.pagoDoc || pg >= v - 0.01 });
+      }
     }
-    return { tot: r2(tot), cats };
+    return out;
   }
   async function gravarPL(onde, caminho, dados) {
     try {
@@ -2514,34 +2630,141 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     } catch (e) { PL.erro = (e && e.code) || "erro"; }
     desenharMes();
   }
-  function enviarFormPL() {
-    const f = $("#form-pl"); if (!f) return;
-    const v = (id) => { const el = f.querySelector("#" + id); return el ? el.value : ""; };
-    const onde = temCasa() && v("pl-onde") === "casa" ? "casa" : "meu";
-    const nome = v("pl-nome").trim().slice(0, 40), valor = numero(v("pl-valor")), cat = v("pl-cat") || "Outros";
-    const tipo = PL.form;
-    if (tipo !== "limite" && !nome) { PL.msg = "Escreva um nome."; desenharMes(); return; }
-    if (!(valor > 0)) { PL.msg = "Escreva um valor maior que zero, por exemplo 150,00."; desenharMes(); return; }
-    PL.msg = "";
-    if (tipo === "entrada" || tipo === "gasto") gravarPL(onde, "orcamento/l~" + idNovo(), { tipo, mes: PL.mes, nome, valor, categoria: tipo === "gasto" ? cat : "" });
-    else if (tipo === "conta") {
-      const dia = Math.min(31, Math.max(1, parseInt(v("pl-dia"), 10) || 10));
-      gravarPL(onde, "contas/" + idNovo(), { nome, valor, dia, categoria: cat, desde: PL.mes });
-    } else if (tipo === "meta") gravarPL(onde, "metas/" + idNovo(), { nome, alvo: valor, guardado: 0 });
-    else if (tipo === "limite") gravarPL(onde, "orcamento/limite~" + slugPL(cat), { tipo: "limite", categoria: cat, valor });
-  }
-  function acaoPL(b) {
-    const act = b.dataset.act, onde = b.dataset.onde === "casa" ? "casa" : "meu";
-    if (act === "pl-mes") { PL.mes = outroMes(PL.mes, Number(b.dataset.k)); desenharMes(); }
-    else if (act === "pl-filtro") { PL.filtro = b.dataset.f; desenharMes(); }
-    else if (act === "pl-tipo") { PL.form = b.dataset.t; PL.msg = ""; desenharMes(); }
-    else if (act === "pl-pagar") {
-      const caminho = "orcamento/pago~" + PL.mes + "~" + b.dataset.id;
-      if (b.dataset.pago) gravarPL(onde, b.dataset.pago, null); else gravarPL(onde, caminho, { tipo: "pago", mes: PL.mes, conta: b.dataset.id });
+  function espacos() { return PL.filtro === "meu" || !temCasa() ? ["meu"] : PL.filtro === "casa" ? ["casa"] : ["meu", "casa"]; }
+  function mesTotais(mes) {
+    const it = { contas: [], metas: [], renda: null, guardado: 0 };
+    for (const e of espacos()) {
+      const x = itensDe(e, mes);
+      it.contas.push(...x.contas); it.metas.push(...x.metas);
+      if (x.renda !== null) it.renda = r2((it.renda || 0) + x.renda);
+      it.guardado = r2(it.guardado + x.guardado);
+      if (e === "meu") it.contas.push(...contasDoCartao(mes, x.pagas));
     }
-    else if (act === "pl-apagar") { if (PL.apagar === b.dataset.c) { PL.apagar = null; gravarPL(onde, b.dataset.c, null); } else { PL.apagar = b.dataset.c; desenharMes(); } }
-    else if (act === "pl-guardar") { PL.guardar = PL.guardar === b.dataset.c ? null : b.dataset.c; desenharMes(); }
-    else if (act === "pl-ir-conta") { CT.abrir = true; CT.assinatura = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()); }); }
+    let total = 0, pago = 0, credito = 0;
+    for (const c of it.contas) { total += c.valor; if (c.pago) pago += c.valor; if (norm(c.forma) === "credito") credito += c.valor; }
+    total = r2(total); pago = r2(pago); credito = r2(credito);
+    return { ...it, total, pago, falta: r2(total - pago), credito, saldo: it.renda === null ? null : r2(it.renda - total - it.guardado), n: it.contas.length };
+  }
+  const ordenarContas = (cs) => cs.slice().sort((a, b) => (a.data || "9999") < (b.data || "9999") ? -1 : (a.data || "9999") > (b.data || "9999") ? 1 : String(a.desc).localeCompare(String(b.desc), "pt-BR"));
+  function alternarPago(c) {
+    if (c.cartao || c.fixa) {
+      if (c.pagoDoc) gravarPL(c.onde, c.pagoDoc, null);
+      else gravarPL(c.onde, "orcamento/pago~" + c.mes + "~" + c.id.replace(/[^A-Za-z0-9_\-.~:@+]/g, "_"), { tipo: "pago", mes: c.mes, conta: c.id });
+    } else if (c.antigo) return;
+    else { const d = docsDe(c.onde)[c.caminho]; if (d) gravarPL(c.onde, c.caminho, { ...d, pago: !d.pago }); }
+  }
+  // ---- folha de nova conta / editar ----
+  function abrirFolhaPL(c) {
+    const hoje = hojeISO();
+    PL.edit = c ? { ...c } : { id: null, data: hoje.slice(0, 7) === PL.mes ? hoje : "", desc: "", cat: "", forma: "Pix", valor: null, obs: "", pago: false, fixa: false, onde: PL.filtro === "casa" && temCasa() ? "casa" : "meu" };
+    desenharFolhaPL();
+    try { history.pushState({ ...(history.state || {}), folhaPL: true }, ""); } catch (_) { /* ignora */ }
+  }
+  function fecharFolhaPL(voltar) {
+    PL.edit = null; desenharFolhaPL();
+    if (voltar && history.state && history.state.folhaPL) { try { history.back(); } catch (_) { /* ignora */ } }
+  }
+  window.addEventListener("popstate", () => { if (PL.edit) { PL.edit = null; desenharFolhaPL(); } });
+  function desenharFolhaPL() {
+    const fundo = $("#mc-fundo");
+    const e = PL.edit;
+    if (!e) { fundo.classList.add("hidden"); fill(fundo); document.body.style.overflow = ""; return; }
+    const cats = [...new Set([...CATS_PL, ...(e.cat ? [e.cat] : [])])];
+    const editando = !!e.id;
+    fill(fundo, h("form", { class: "mc-folha", id: "form-mc", role: "dialog", "aria-modal": "true", "aria-labelledby": "mc-tit", novalidate: true },
+      h("div", { class: "mc-grupo-tit" }, h("h2", { id: "mc-tit", text: editando ? "Editar conta" : "Nova conta" }),
+        h("button", { type: "button", class: "btn small-btn", "data-act": "mc-fechar", text: "Cancelar" })),
+      h("label", { class: "mc-campo" }, h("span", { text: "O que é" }), h("input", { type: "text", id: "mc-desc", value: e.desc, placeholder: "Ex.: Conta de luz", autocomplete: "off", maxlength: 120 })),
+      h("div", { class: "mc-dupla" },
+        h("label", { class: "mc-campo" }, h("span", { text: "Valor (R$)" }), h("input", { type: "text", id: "mc-valor", inputmode: "decimal", value: campoValor(e.valor), placeholder: "0,00", autocomplete: "off" })),
+        h("label", { class: "mc-campo" }, h("span", { text: e.fixa ? "Dia que vence" : "Dia (vencimento)" }),
+          e.fixa ? h("input", { type: "number", id: "mc-dia", min: 1, max: 31, value: e.data ? Number(e.data.slice(8, 10)) : "", placeholder: "10" })
+            : h("input", { type: "date", id: "mc-data", value: e.data || "" }))),
+      h("label", { class: "mc-campo" }, h("span", { text: "Categoria" }),
+        h("select", { id: "mc-cat" }, h("option", { value: "", text: "Escolha…" }), cats.map((x) => h("option", { value: x, selected: x === e.cat, text: x })))),
+      h("div", { class: "mc-campo" }, h("span", { text: "Como pagou (ou vai pagar)" }),
+        h("div", { class: "mc-formas" }, FORMAS_PL.map((x) => h("button", { type: "button", "data-act": "mc-forma", "data-forma": x, "aria-pressed": String(norm(e.forma) === norm(x)), text: x })))),
+      temCasa() && !editando ? h("div", { class: "mc-campo" }, h("span", { text: "Quem vê" }),
+        h("div", { class: "mc-formas" }, [["meu", "Só eu"], ["casa", "A casa (" + (CT.nomeGrupo || "grupo") + ")"]].map(([v, t]) =>
+          h("button", { type: "button", "data-act": "mc-onde", "data-onde": v, "aria-pressed": String(e.onde === v), text: t })))) : null,
+      !editando ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-fixa", checked: e.fixa }), "Repete todo mês") : null,
+      !e.fixa ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-pago", checked: e.pago }), "Já está paga") : null,
+      !e.fixa ? h("label", { class: "mc-campo" }, h("span", { text: "Observações (opcional)" }), h("textarea", { id: "mc-obs", maxlength: 300 }, e.obs || "")) : null,
+      h("p", { class: "small txt-erro hidden", id: "mc-erro" }),
+      h("div", { class: "mc-acoes" },
+        h("button", { type: "submit", class: "btn primary", text: editando ? "Salvar" : "Adicionar conta" }),
+        editando ? h("button", { type: "button", class: "btn perigo", "data-act": "mc-apagar", text: PL.apagando ? "Toque de novo para apagar" : "Apagar" }) : null)));
+    fundo.classList.remove("hidden"); document.body.style.overflow = "hidden";
+  }
+  function lerFolhaPL() {
+    const e = PL.edit; if (!e) return;
+    const q = (id) => { const el = $("#" + id); return el ? el : null; };
+    e.desc = q("mc-desc").value; e.valor = numero(q("mc-valor").value); e.cat = q("mc-cat").value;
+    if (q("mc-fixa")) e.fixa = q("mc-fixa").checked;
+    if (q("mc-pago")) e.pago = q("mc-pago").checked;
+    if (q("mc-obs")) e.obs = q("mc-obs").value;
+    if (q("mc-data")) e.data = q("mc-data").value;
+    if (q("mc-dia")) { const d = parseInt(q("mc-dia").value, 10); e.data = d ? `${PL.mes}-${String(Math.min(31, Math.max(1, d))).padStart(2, "0")}` : ""; }
+  }
+  function salvarFolhaPL() {
+    lerFolhaPL();
+    const e = PL.edit; if (!e) return;
+    const erro = (t) => { const el = $("#mc-erro"); el.textContent = t; el.classList.remove("hidden"); };
+    const desc = String(e.desc || "").trim().slice(0, 120);
+    if (!desc) return erro("Escreva o que é a conta.");
+    if (!(e.valor > 0)) return erro("Coloque o valor, por exemplo 150,00.");
+    const onde = e.onde === "casa" && temCasa() ? "casa" : "meu";
+    if (e.fixa) {
+      const dia = e.data ? Number(e.data.slice(8, 10)) : 10;
+      const ant = e.id ? docsDe(onde)[e.caminho] : null;
+      gravarPL(onde, e.caminho || "contas/" + idNovo(), { desc, valor: e.valor, dia, cat: e.cat || "Outros", forma: e.forma || "", desde: (ant && ant.desde) || PL.mes });
+    } else {
+      gravarPL(onde, e.caminho || "orcamento/c~" + idNovo(), { tipo: "conta", mes: PL.mes, data: e.data || "", desc, cat: e.cat || "Outros", forma: e.forma || "", valor: e.valor, obs: String(e.obs || "").trim().slice(0, 300), pago: !!e.pago });
+    }
+    const novo = !e.id;
+    fecharFolhaPL(true);
+    if (novo) { PL.aviso = `“${desc}” anotada.`; desenharMes(); setTimeout(() => { PL.aviso = ""; desenharMes(); }, 3000); }
+  }
+  // ---- trazer as contas do app Minhas contas guardadas neste celular ----
+  function dadosMinhasContas() {
+    let chave = "despesas-mensais:v1";
+    try {
+      const L = JSON.parse(lsLer("despesas-mensais:cadernos") || "null");
+      if (L && L.ativo) chave = L.ativo === "dados" ? "despesas-mensais:compartilhado" : "despesas-mensais:caderno:" + L.ativo;
+      else if (lsLer("despesas-mensais:compartilhar")) chave = "despesas-mensais:compartilhado";
+    } catch (_) { /* usa o do celular */ }
+    try {
+      const d = JSON.parse(lsLer(chave) || "null");
+      if (!d || typeof d !== "object") return null;
+      const meses = Object.keys(d).filter((k) => /^meses\/\d{4}-\d{2}$/.test(k) && d[k] && Array.isArray(d[k].contas));
+      const n = meses.reduce((a, k) => a + d[k].contas.length, 0);
+      return n || meses.some((k) => typeof d[k].renda === "number") ? { d, meses, n } : null;
+    } catch (_) { return null; }
+  }
+  async function trazerMinhasContas() {
+    const mc = dadosMinhasContas(); if (!mc || !PL.priv) return;
+    const ja = PL.privDocs, docs = {};
+    for (const k of mc.meses) {
+      const mes = k.slice(6), m = mc.d[k];
+      for (const c of m.contas) {
+        if (!c || !(Number(c.valor) > 0)) continue;
+        const cam = "orcamento/c~mc-" + mes + "-" + String(c.id || idNovo()).replace(/[^A-Za-z0-9_-]/g, "");
+        if (ja[cam]) continue;
+        docs[cam] = { tipo: "conta", mes, data: /^\d{4}-\d{2}-\d{2}$/.test(c.data || "") ? c.data : "", desc: String(c.desc || "Conta").slice(0, 120), cat: String(c.cat || "Outros").slice(0, 40),
+          forma: String(c.forma || "").slice(0, 20), valor: r2(Number(c.valor)), obs: String(c.obs || "").slice(0, 300), pago: !!c.pago };
+      }
+      if ((typeof m.renda === "number" || m.guardado) && !ja["orcamento/renda~" + mes]) docs["orcamento/renda~" + mes] = { tipo: "renda", mes, valor: typeof m.renda === "number" ? m.renda : null, guardado: Number(m.guardado) || 0 };
+    }
+    PL.erro = "";
+    try { PL.importou = await CT.api.importar(PL.priv, docs, true); }
+    catch (e) { PL.erro = e.code; }
+    desenharMes();
+  }
+  function salvarRendaPL(form) {
+    const onde = form.dataset.onde === "casa" ? "casa" : "meu";
+    const r = numero(form.querySelector(".inp-renda").value), g = numero(form.querySelector(".inp-guardado").value);
+    PL.abrirRenda = false;
+    gravarPL(onde, "orcamento/renda~" + PL.mes, { tipo: "renda", mes: PL.mes, valor: Number.isFinite(r) ? r : null, guardado: Number.isFinite(g) ? g : 0 });
   }
   function guardarNaMeta(form) {
     const c = form.dataset.c, onde = form.dataset.onde === "casa" ? "casa" : "meu";
@@ -2550,117 +2773,173 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     PL.guardar = null;
     gravarPL(onde, c, { ...m, guardado: r2(Math.max(0, (Number(m.guardado) || 0) + val)) });
   }
+  function novaMeta(form) {
+    const onde = form.querySelector(".sel-meta-onde") && form.querySelector(".sel-meta-onde").value === "casa" && temCasa() ? "casa" : "meu";
+    const nomeM = form.querySelector(".inp-meta-nome").value.trim().slice(0, 40), alvo = numero(form.querySelector(".inp-meta-alvo").value);
+    if (!nomeM || !(alvo > 0)) return;
+    gravarPL(onde, "metas/" + idNovo(), { nome: nomeM, alvo, guardado: 0 });
+  }
+  function acaoPL(b) {
+    const act = b.dataset.act;
+    if (act === "pl-mes") { PL.mes = outroMes(PL.mes, Number(b.dataset.k)); PL.abrirRenda = false; desenharMes(); }
+    else if (act === "pl-filtro") { PL.filtro = b.dataset.f; desenharMes(); }
+    else if (act === "pl-sub") { PL.sub = b.dataset.s; if (PL.sub === "ajustes") CT.abrir = true; CT.assinatura = ""; render(); window.scrollTo({ top: 0 }); }
+    else if (act === "pl-pago") { const c = (PL.lista || []).find((x) => x.chave === b.dataset.k); if (c) alternarPago(c); }
+    else if (act === "pl-editar") {
+      const c = (PL.lista || []).find((x) => x.chave === b.dataset.k);
+      if (c && c.cartao) { S.view = "separar"; S.atual = c.fid; S.atualEscolhido = true; location.hash = "separar"; render(); }
+      else if (c && !c.antigo) abrirFolhaPL(c);
+    }
+    else if (act === "pl-apagar") { if (PL.apagar === b.dataset.c) { PL.apagar = null; gravarPL(b.dataset.onde === "casa" ? "casa" : "meu", b.dataset.c, null); } else { PL.apagar = b.dataset.c; desenharMes(); } }
+    else if (act === "pl-guardar") { PL.guardar = PL.guardar === b.dataset.c ? null : b.dataset.c; desenharMes(); }
+    else if (act === "pl-renda") { PL.abrirRenda = !PL.abrirRenda; desenharMes(); }
+    else if (act === "pl-trazer-mc") trazerMinhasContas();
+    else if (act === "pl-nova") abrirFolhaPL(null);
+    else if (act === "pl-ir-conta") { CT.abrir = true; CT.assinatura = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()); }); }
+    else if (act === "mc-fechar") fecharFolhaPL(true);
+    else if (act === "mc-forma") { lerFolhaPL(); PL.edit.forma = b.dataset.forma; desenharFolhaPL(); }
+    else if (act === "mc-onde") { lerFolhaPL(); PL.edit.onde = b.dataset.onde; desenharFolhaPL(); }
+    else if (act === "mc-apagar") {
+      if (!PL.apagando) { PL.apagando = true; desenharFolhaPL(); setTimeout(() => { PL.apagando = false; if (PL.edit) desenharFolhaPL(); }, 4000); return; }
+      PL.apagando = false; const e = PL.edit; fecharFolhaPL(true); if (e && e.caminho) gravarPL(e.onde, e.caminho, null);
+    }
+  }
 
+  // Tela de entrada: a primeira coisa que aparece para quem ainda não entrou (dá para pular nesta visita com "Agora não").
+  const K_BV = "fatura-a-dois:boasVindasDepois";
+  function desenharBoasVindas() {
+    const el = $("#boas-vindas"); if (!el) return;
+    let depois = false; try { depois = sessionStorage.getItem(K_BV) === "1"; } catch (_) { /* ignora */ }
+    const ver = CT.ligado && CT.usuario === null && !depois;
+    el.classList.toggle("hidden", !ver);
+    if (!ver) return;
+    $("#bv-convite").textContent = CT.convite ? "Você recebeu um convite para um grupo. Entre com a sua conta Google para aceitar." : "";
+    $("#bv-google").disabled = CT.ocupado; $("#bv-google").textContent = CT.ocupado ? "Entrando…" : "Entrar com Google";
+    $("#bv-erro").textContent = CT.erro && textoErroConta(CT.erro) ? textoErroConta(CT.erro) : "";
+  }
   function desenharMes() {
-    const el = $("#mes");
-    if (S.view !== "mes") return;
-    const tag = (onde) => h("span", { class: "pl-tag" + (onde === "casa" ? " casa" : ""), text: onde === "casa" ? "Da casa" : "Só meu" });
-    if (!CT.ligado) { fill(el, h("div", { class: "card" }, h("p", { text: "O planejamento do mês precisa da conta, que ainda não está ligada neste app." }))); return; }
+    const el = $("#mes"), fab = $("#mc-fab");
+    const naTela = S.view === "mes";
+    fab.classList.add("hidden");
+    if (!naTela) return;
+    const tag = (c) => c.cartao ? h("span", { class: "mc-tag", text: "do cartão" }) : temCasa() ? h("span", { class: "mc-tag" + (c.onde === "casa" ? " casa" : " meu"), text: c.onde === "casa" ? "da casa" : "só meu" }) : null;
+    const nav = h("div", { class: "mc-mesnav" },
+      h("button", { type: "button", "data-act": "pl-mes", "data-k": "-1", "aria-label": "Mês anterior", text: "‹" }),
+      h("div", { class: "mc-mes", "aria-live": "polite", text: nomeMes(PL.mes) }),
+      h("button", { type: "button", "data-act": "pl-mes", "data-k": "1", "aria-label": "Próximo mês", text: "›" }));
+    if (!CT.ligado) { fill(el, h("div", { class: "card" }, h("p", { text: "O orçamento do mês precisa da conta, que ainda não está ligada neste app." }))); return; }
     if (CT.usuario === undefined || (!CT.api && !CT.falhou)) { carregarConta(); fill(el, h("div", { class: "card" }, h("p", { class: "muted", text: "Carregando…" }))); return; }
     if (!CT.usuario) {
       fill(el, h("div", { class: "card" }, h("h2", { text: "Seu mês num lugar só" }),
-        h("p", { text: "Quanto entrou, quanto saiu e quanto sobrou, com as contas do mês e as suas metas. Para usar, entre com a sua conta Google." }),
+        h("p", { text: "Anote as contas do mês e veja quanto sobra, com a sua parte do cartão entrando sozinha. Para usar, entre com a sua conta Google." }),
         h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": CT.api ? "conta-google" : "pl-ir-conta", disabled: CT.ocupado, text: CT.ocupado ? "Entrando…" : "Entrar com Google" })),
         CT.erro && textoErroConta(CT.erro) ? h("p", { class: "small txt-erro", text: textoErroConta(CT.erro) }) : null));
       return;
     }
     iniciarPlanner();
     if (!PL.priv || !PL.privPronto) {
-      fill(el, h("div", { class: "card" }, PL.erro ? h("p", { class: "txt-erro", text: textoErroConta(PL.erro) }) : h("p", { class: "muted", text: "Carregando o seu planejamento…" })));
+      fill(el, nav, h("div", { class: "card" }, PL.erro ? h("p", { class: "txt-erro", text: textoErroConta(PL.erro) }) : h("p", { class: "muted", text: "Carregando as suas contas…" })));
       return;
     }
-    const espacos = PL.filtro === "meu" || !temCasa() ? ["meu"] : PL.filtro === "casa" ? ["casa"] : ["meu", "casa"];
-    const it = { entradas: [], gastos: [], contas: [], metas: [], limites: [] };
-    for (const e of espacos) { const x = itensDe(e, PL.mes); for (const k of Object.keys(it)) it[k].push(...x[k]); }
-    const cartao = espacos.includes("meu") ? cartaoNoMes(PL.mes) : null;
-    const soma = (a) => r2(a.reduce((t, x) => t + (Number(x.valor) || 0), 0));
-    const entrou = soma(it.entradas);
-    const pagas = it.contas.filter((c) => c.pago), abertas = it.contas.filter((c) => !c.pago);
-    const saiu = r2(soma(it.gastos) + soma(pagas) + (cartao ? cartao.tot : 0));
-    const sobrou = r2(entrou - saiu), falta = soma(abertas);
-    // por categoria
-    const cats = new Map();
-    const add = (c, v) => { const k = c || "Outros"; cats.set(k, r2((cats.get(k) || 0) + v)); };
-    for (const g of it.gastos) add(g.categoria, Number(g.valor) || 0);
-    for (const c of pagas) add(c.categoria, Number(c.valor) || 0);
-    if (cartao) for (const [c, v] of cartao.cats) add(c, v);
-    const limites = new Map(); for (const l of it.limites) limites.set(l.categoria, r2((limites.get(l.categoria) || 0) + (Number(l.valor) || 0)));
-    for (const c of limites.keys()) if (!cats.has(c)) cats.set(c, 0);
-    const linhasCat = [...cats.entries()].sort((a, b) => b[1] - a[1]);
-    const maior = Math.max(1, ...linhasCat.map(([c, v]) => Math.max(v, limites.get(c) || 0)));
-    const pct = entrou > 0 ? Math.min(1, saiu / entrou) : (saiu > 0 ? 1 : 0);
-    const eu = euNaFatura();
-    const tipos = [["entrada", "Entrada"], ["gasto", "Gasto"], ["conta", "Conta do mês"], ["meta", "Meta"], ["limite", "Limite"]];
-    const catsForm = [...new Set([...CATS_PL, ...linhasCat.map(([c]) => c)])];
-    const lanc = [...it.entradas.map((x) => ({ ...x, ent: true })), ...it.gastos].sort((a, b) => String(b.id).localeCompare(String(a.id)));
-    if (cartao && cartao.tot > 0) lanc.unshift({ nome: "Sua parte nos cartões", categoria: "cartão", valor: cartao.tot, onde: "meu", auto: true });
-    fill(el,
-      h("div", { class: "card pl-topo" },
-        h("div", { class: "pl-nav" },
-          h("button", { type: "button", class: "btn small-btn", "data-act": "pl-mes", "data-k": "-1", "aria-label": "Mês anterior", text: "‹" }),
-          h("span", { class: "pl-mes", text: nomeMes(PL.mes) }),
-          h("button", { type: "button", class: "btn small-btn", "data-act": "pl-mes", "data-k": "1", "aria-label": "Próximo mês", text: "›" })),
-        temCasa() ? h("div", { class: "pl-filtro" }, [["tudo", "Tudo"], ["meu", "Só meu"], ["casa", "Da casa"]].map(([f, t]) =>
-          h("button", { type: "button", class: "btn small-btn", "data-act": "pl-filtro", "data-f": f, "aria-pressed": String(PL.filtro === f), text: t }))) : null,
-        h("div", { class: "pl-tiles" },
-          h("div", { class: "pl-tile ent" }, h("div", { class: "r", text: "Entrou" }), h("div", { class: "v", text: fmt(entrou) })),
-          h("div", { class: "pl-tile sai" }, h("div", { class: "r", text: "Saiu" }), h("div", { class: "v", text: fmt(saiu) })),
-          h("div", { class: "pl-tile " + (sobrou < 0 ? "sai" : "sob") }, h("div", { class: "r", text: sobrou < 0 ? "Faltou" : "Sobrou" }), h("div", { class: "v", text: fmt(Math.abs(sobrou)) }))),
-        h("div", { class: "pl-barra" + (entrou > 0 && saiu > entrou ? " passou" : ""), role: "img", "aria-label": entrou > 0 ? `Gastou ${Math.round((saiu / entrou) * 100)}% do que entrou` : "Sem entradas neste mês" }, h("i", { style: `width:${Math.round(pct * 100)}%` })),
-        h("p", { class: "muted small", text: (entrou > 0 ? `Você gastou ${Math.round((saiu / entrou) * 100)}% do que entrou.` : "Lance o que entrou no mês (salário, aulas, estágio) para ver quanto sobra.")
-          + (falta > 0 ? ` Ainda falta pagar ${fmt(falta)} em ${abertas.length} conta${abertas.length === 1 ? "" : "s"}.` : "") }),
-        cartao && cartao.tot > 0 ? h("p", { class: "muted small", text: `Inclui ${fmt(cartao.tot)} da sua parte nos cartões que vencem neste mês.` }) : null,
-        !eu && S.faturas.size && espacos.includes("meu") ? h("p", { class: "small", text: "Escolha quem é você na fatura do cartão (lá embaixo) para a sua parte entrar aqui sozinha." }) : null),
-      h("div", { class: "card" }, h("h2", { text: "Para onde foi o dinheiro" }),
-        linhasCat.length ? linhasCat.map(([c, v]) => {
-          const lim = limites.get(c);
-          return h("div", { class: "pl-cat" },
-            h("div", { class: "t" }, h("span", { text: c }), h("span", { class: lim && v > lim ? "txt-erro" : "", text: fmt(v) + (lim ? " de " + fmt(lim) : "") })),
-            h("div", { class: "pl-barra" + (lim && v > lim ? " passou" : "") }, h("i", { style: `width:${Math.round((lim ? Math.min(1, v / lim) : v / maior) * 100)}%` })));
-        }) : h("p", { class: "muted small", text: "Nenhum gasto neste mês ainda." })),
-      h("div", { class: "card" }, h("h2", { text: "Contas do mês" }),
-        it.contas.length ? it.contas.sort((a, b) => (a.dia || 0) - (b.dia || 0)).map((c) => h("div", { class: "pl-item" },
-          h("button", { type: "button", class: "btn small-btn" + (c.pago ? " primary" : ""), "data-act": "pl-pagar", "data-id": c.id, "data-onde": c.onde, "data-pago": c.pago || null,
-            "aria-pressed": String(!!c.pago), text: c.pago ? "Paga" : "Pagar" }),
-          h("span", { class: "n" }, h("span", { text: c.nome }), h("span", { class: "muted small", text: " · dia " + (c.dia || "?") + " · " }), tag(c.onde)),
-          h("span", { text: fmt(c.valor) }),
-          h("button", { type: "button", class: "btn small-btn", "data-act": "pl-apagar", "data-c": c.caminho, "data-onde": c.onde, text: PL.apagar === c.caminho ? "Apagar mesmo" : "×", "aria-label": "Apagar a conta " + c.nome }))) :
-          h("p", { class: "muted small", text: "Nenhuma conta fixa ainda. Adicione aluguel, luz, internet e as outras de todo mês: elas aparecem sozinhas nos próximos meses." })),
-      h("div", { class: "card" }, h("h2", { text: "Metas" }),
-        it.metas.length ? it.metas.map((m) => {
+    fab.classList.remove("hidden");
+    const t = mesTotais(PL.mes), hoje = hojeISO();
+    t.contas.forEach((c) => { c.chave = c.onde + "|" + (c.caminho || c.id); });
+    PL.lista = t.contas;
+    const pend = ordenarContas(t.contas.filter((c) => !c.pago)), pagas = ordenarContas(t.contas.filter((c) => c.pago));
+    const filtro = temCasa() ? h("div", { class: "mc-formas mc-filtro" }, [["tudo", "Tudo"], ["meu", "Só meu"], ["casa", "Da casa"]].map(([f, n]) =>
+      h("button", { type: "button", "data-act": "pl-filtro", "data-f": f, "aria-pressed": String(PL.filtro === f), text: n }))) : null;
+    const sub = h("nav", { class: "mc-sub", "aria-label": "Telas do app" }, [["contas", "Contas"], ["resumo", "Resumo"], ["cartao", "Cartão"], ["ajustes", "Ajustes"]].map(([s, n]) =>
+      h("button", { type: "button", class: "tab", "data-act": s === "cartao" ? "aba" : "pl-sub", "data-aba": s === "cartao" ? "separar" : null, "data-s": s, "aria-pressed": String(PL.sub === s), text: n })));
+    let corpo;
+    if (PL.sub === "resumo") {
+      const agrupar = (campo) => { const m = new Map(); for (const c of t.contas) { const k = (c[campo] || "—").trim() || "—"; m.set(k, r2((m.get(k) || 0) + c.valor)); } return [...m].map(([nomeK, v]) => ({ nome: nomeK, v })).sort((a, b) => b.v - a.v); };
+      const barras = (rows, total, atual) => { const max = Math.max(...rows.map((r) => r.v), 0.01);
+        return h("div", { class: "mc-hbars" }, rows.map((r) => h("div", { class: "mc-hbar" + (atual && r.k === atual ? " atual" : "") },
+          h("div", { class: "top" }, h("span", null, r.nome, total ? h("small", { text: `  ${Math.round((r.v / total) * 100)}%` }) : null), h("b", { text: fmt(r.v) })),
+          h("div", { class: "trilho" }, h("div", { class: "barra", style: `--f:${(r.v / max).toFixed(4)}` }))))); };
+      const hist = []; for (let k = -5; k <= 0; k++) { const m = outroMes(PL.mes, k), x = mesTotais(m); if (x.n || k === 0) hist.push({ k: m, nome: nomeMes(m), v: x.total }); }
+      corpo = [
+        h("div", { class: "card" }, h("h2", { text: `Por categoria — ${nomeMes(PL.mes)}` }), t.n ? barras(agrupar("cat"), t.total) : h("p", { class: "muted", text: "Nenhuma conta neste mês." })),
+        t.n ? h("div", { class: "card" }, h("h2", { text: "Por forma de pagamento" }), barras(agrupar("forma"), t.total)) : null,
+        h("div", { class: "card" }, h("h2", { text: "Total de cada mês" }), barras(hist.slice().reverse(), 0, PL.mes))];
+    }
+    const metasCard = h("div", { class: "card" }, h("h2", { text: "Metas" }),
+        t.metas.length ? t.metas.map((m) => {
           const g = Number(m.guardado) || 0, a = Number(m.alvo) || 0;
-          return h("div", { class: "pl-cat" },
-            h("div", { class: "t" }, h("span", null, m.nome + " ", tag(m.onde)), h("span", { text: fmt(g) + " de " + fmt(a) })),
-            h("div", { class: "pl-barra" }, h("i", { style: `width:${a > 0 ? Math.round(Math.min(1, g / a) * 100) : 0}%` })),
+          return h("div", { class: "mc-meta" },
+            h("div", { class: "top" }, h("span", null, h("b", { text: m.nome }), " ", tag(m)), h("span", { class: "num", text: fmt(g) + " de " + fmt(a) })),
+            h("div", { class: "mc-prog" }, h("span", { style: `width:${a > 0 ? Math.min(100, (g / a) * 100).toFixed(1) : 0}%` })),
             h("div", { class: "controls" },
               h("button", { type: "button", class: "btn small-btn", "data-act": "pl-guardar", "data-c": m.caminho, text: "Guardar dinheiro" }),
               h("button", { type: "button", class: "btn small-btn", "data-act": "pl-apagar", "data-c": m.caminho, "data-onde": m.onde, text: PL.apagar === m.caminho ? "Apagar mesmo" : "Apagar" })),
             PL.guardar === m.caminho ? h("form", { class: "form-row form-meta", "data-c": m.caminho, "data-onde": m.onde },
               h("input", { type: "text", inputmode: "decimal", placeholder: "Quanto (use - para tirar)", "aria-label": "Quanto guardar na meta " + m.nome }),
               h("button", { type: "submit", class: "btn primary", text: "Guardar" })) : null);
-        }) : h("p", { class: "muted small", text: "Nenhuma meta ainda. Ex.: reserva de emergência, viagem, casamento." })),
-      lanc.length ? h("div", { class: "card" }, h("h2", { text: "Lançamentos do mês" }),
-        lanc.map((x) => h("div", { class: "pl-item" },
-          h("span", { class: "n" }, h("span", { text: x.nome }), h("span", { class: "muted small", text: " · " + (x.ent ? "entrada" : x.categoria || "gasto") + " · " }), tag(x.onde)),
-          h("span", { class: x.ent ? "txt-ok" : "", text: (x.ent ? "+ " : "− ") + fmt(x.valor) }),
-          x.auto ? h("span", { class: "muted small", text: "automático" }) : h("button", { type: "button", class: "btn small-btn", "data-act": "pl-apagar", "data-c": x.caminho, "data-onde": x.onde, text: PL.apagar === x.caminho ? "Apagar mesmo" : "×", "aria-label": "Apagar " + x.nome })))) : null,
-      h("div", { class: "card" }, h("h2", { text: "Adicionar" }),
-        h("div", { class: "pl-filtro" }, tipos.map(([t, n]) => h("button", { type: "button", class: "btn small-btn", "data-act": "pl-tipo", "data-t": t, "aria-pressed": String(PL.form === t), text: n }))),
-        h("form", { class: "form-row", id: "form-pl" },
-          PL.form !== "limite" ? h("input", { type: "text", id: "pl-nome", maxlength: 40, placeholder: { entrada: "De onde veio, ex.: Salário", gasto: "Com o quê, ex.: Feira", conta: "Qual conta, ex.: Internet", meta: "Qual meta, ex.: Viagem para Oslo" }[PL.form], "aria-label": "Nome" }) : null,
-          h("input", { type: "text", id: "pl-valor", inputmode: "decimal", placeholder: PL.form === "meta" ? "Quanto quer juntar (R$)" : PL.form === "limite" ? "Limite por mês (R$)" : "Valor (R$)", "aria-label": "Valor" }),
-          ["gasto", "conta", "limite"].includes(PL.form) ? h("select", { id: "pl-cat", "aria-label": "Categoria" }, catsForm.map((c) => h("option", { value: c, text: c }))) : null,
-          PL.form === "conta" ? h("input", { type: "number", id: "pl-dia", min: 1, max: 31, placeholder: "Dia que vence", "aria-label": "Dia que vence" }) : null,
-          temCasa() ? h("select", { id: "pl-onde", "aria-label": "Quem vê" }, h("option", { value: "meu", text: "Só meu" }), h("option", { value: "casa", text: "Da casa (" + (CT.nomeGrupo || "grupo") + ")" })) : null,
-          h("button", { type: "submit", class: "btn primary", text: "Adicionar" })),
-        PL.msg ? h("p", { class: "small txt-erro", text: PL.msg }) : null,
-        PL.erro ? h("p", { class: "small txt-erro", text: textoErroConta(PL.erro) }) : null,
-        h("p", { class: "muted small", text: "“Só meu” só você vê. “Da casa” todo mundo do grupo vê." + (PL.form === "entrada" || PL.form === "gasto" ? " Entra no mês de " + nomeMes(PL.mes) + "." : "") })),
-      S.pessoas.length ? h("div", { class: "card" },
-        h("label", { class: "small" }, "Você na fatura do cartão: ",
-          h("select", { id: "pl-eu", "aria-label": "Quem é você na fatura do cartão" }, h("option", { value: "", text: "não somar o cartão" }),
-            S.pessoas.map((p) => h("option", { value: p.id, selected: p.id === eu, text: p.nome })))),
-        h("p", { class: "muted small", text: "Escolha uma vez: a sua parte nas faturas que vencem no mês entra sozinha no seu orçamento (Só meu), separada por tipo. Cada pessoa vê só a parte dela." })) : null);
+        }) : h("p", { class: "muted", text: "Nenhuma meta ainda. Ex.: reserva de emergência, viagem, casamento." }),
+        h("form", { class: "form-row form-nova-meta" },
+          h("input", { type: "text", class: "inp-meta-nome", maxlength: 40, placeholder: "Nova meta, ex.: Viagem para Oslo", "aria-label": "Nome da meta" }),
+          h("input", { type: "text", class: "inp-meta-alvo", inputmode: "decimal", placeholder: "Quanto quer juntar", "aria-label": "Quanto quer juntar" }),
+          temCasa() ? h("select", { class: "sel-meta-onde", "aria-label": "Quem vê" }, h("option", { value: "meu", text: "Só eu" }), h("option", { value: "casa", text: "A casa" })) : null,
+          h("button", { type: "submit", class: "btn primary", text: "Criar meta" })));
+    const eu = euNaFatura();
+    const mc = dadosMinhasContas();
+    const seletorEu = h("select", { id: "pl-eu", "aria-label": "Quem é você na fatura do cartão" }, h("option", { value: "", text: eu ? "não somar o cartão" : "Escolha…" }),
+      S.pessoas.map((p) => h("option", { value: p.id, selected: p.id === eu, text: p.nome })));
+    if (PL.sub === "ajustes") {
+      corpo = [
+        S.pessoas.length ? h("div", { class: "card" }, h("h2", { text: "Você na fatura do cartão" }),
+          h("p", { class: "muted small", text: "A sua parte nas faturas que vencem no mês entra sozinha nas suas contas (Só meu)." }), seletorEu) : null,
+        mc ? h("div", { class: "card" }, h("h2", { text: "Contas do Minhas contas" }),
+          h("p", { class: "muted small", text: `Este celular tem ${mc.n} conta${mc.n === 1 ? "" : "s"} no app Minhas contas. Dá para trazer para cá (no “Só meu”); nada é apagado de lá.` }),
+          PL.importou !== null ? h("p", { class: "small", text: PL.importou ? `${PL.importou} item(ns) trazido(s).` : "Tudo do Minhas contas já estava aqui." }) : null,
+          h("div", { class: "controls" }, h("button", { type: "button", class: "btn", "data-act": "pl-trazer-mc", text: "Trazer as contas" }))) : null];
+    } else if (PL.sub !== "resumo") {
+      const saldoTxt = t.saldo === null ? "—" : fmt(t.saldo);
+      const tiles = h("div", { class: "mc-tiles" },
+        h("div", { class: "mc-tile grande" }, h("span", { class: "lbl", text: "Total de despesas" }), h("span", { class: "val", text: fmt(t.total) }),
+          h("span", { class: "sub", text: t.n ? `${t.n} conta${t.n === 1 ? "" : "s"} · ${fmt(t.pago)} já pago` : "nenhuma conta ainda" }),
+          t.total > 0 ? h("div", { class: "mc-prog", role: "img", "aria-label": `${Math.round((t.pago / t.total) * 100)}% pago` }, h("span", { style: `width:${Math.min(100, (t.pago / t.total) * 100).toFixed(1)}%` })) : null),
+        h("div", { class: "mc-tile" }, h("span", { class: "lbl", text: "Falta pagar" }), h("span", { class: "val", text: fmt(t.falta) }), h("span", { class: "sub", text: `${pend.length} conta${pend.length === 1 ? "" : "s"}` })),
+        h("div", { class: "mc-tile" }, h("span", { class: "lbl", text: "No crédito" }), h("span", { class: "val", text: fmt(t.credito) })),
+        h("button", { type: "button", class: "mc-tile", "data-act": "pl-renda", "aria-label": "Mudar a renda do mês" }, h("span", { class: "lbl", text: "Renda do mês" }), h("span", { class: "val", text: t.renda === null ? "—" : fmt(t.renda) }),
+          h("span", { class: "sub", text: t.guardado ? `guardado: ${fmt(t.guardado)}` : "toque para mudar" })),
+        h("div", { class: "mc-tile" }, h("span", { class: "lbl", text: "Sobra" }), h("span", { class: "val" + (t.saldo === null ? "" : t.saldo < 0 ? " neg" : " pos"), text: saldoTxt }),
+          h("span", { class: "sub", text: t.saldo === null ? "informe a renda" : t.guardado ? "depois de guardar" : "renda − despesas" })));
+      const ondeRenda = PL.filtro === "casa" && temCasa() ? "casa" : "meu";
+      const rDoc = itensDe(ondeRenda, PL.mes).rendaDoc;
+      const renda = PL.abrirRenda || (t.renda === null && t.n > 0) ? h("div", { class: "card" },
+        h("div", { class: "mc-grupo-tit" }, h("h2", { text: "Renda e quanto guardou" }), temCasa() ? h("span", { class: "muted small", text: ondeRenda === "casa" ? "da casa" : "só sua" }) : null),
+        h("form", { class: "mc-dupla form-renda", "data-onde": ondeRenda },
+          h("label", { class: "mc-campo" }, h("span", { text: ondeRenda === "casa" ? "Renda da casa" : "Sua renda" }), h("input", { type: "text", class: "inp-renda", inputmode: "decimal", value: rDoc ? campoValor(rDoc.valor) : "", placeholder: "0,00" })),
+          h("label", { class: "mc-campo" }, h("span", { text: "Quanto guardou" }), h("input", { type: "text", class: "inp-guardado", inputmode: "decimal", value: rDoc && rDoc.guardado ? campoValor(rDoc.guardado) : "", placeholder: "0,00" })),
+          h("button", { type: "submit", class: "btn primary", style: "grid-column:1/-1", text: "Salvar" }))) : null;
+      const item = (c) => {
+        let quando = c.data ? `dia ${diaMesBR(c.data)}` : "sem data", cls = null;
+        if (!c.pago && c.data) { if (c.data < hoje) { quando = `venceu ${diaMesBR(c.data)}`; cls = "atraso"; } else if (c.data === hoje) { quando = "vence hoje"; cls = "hoje"; } }
+        return h("li", { class: "mc-conta" + (c.pago ? " paga" : "") },
+          h("button", { type: "button", class: "mc-chk", "data-act": "pl-pago", "data-k": c.chave, "aria-pressed": String(!!c.pago), disabled: c.antigo ? true : null,
+            "aria-label": (c.pago ? "Desmarcar como paga: " : "Marcar como paga: ") + c.desc, text: "✓" }),
+          h("button", { type: "button", class: "mc-info", "data-act": "pl-editar", "data-k": c.chave, "aria-label": c.cartao ? `${c.desc}: abre a fatura do cartão` : `Editar ${c.desc}` },
+            h("span", { class: "mc-desc", text: c.desc }),
+            h("span", { class: "mc-meta-l" }, h("span", { class: cls, text: quando }), ` · ${c.cat}${c.forma ? " · " + c.forma : ""}${c.obs ? " · " + c.obs : ""}`, tag(c))),
+          h("span", { class: "mc-val", text: fmt(c.valor) }));
+      };
+      const lista = !t.n ? h("div", { class: "card" }, h("h2", { text: `Nenhuma conta em ${nomeMes(PL.mes)}` }), h("p", { class: "muted", text: "Toque em “+ Nova conta” para anotar a primeira." }))
+        : h("div", { class: "card" },
+          pend.length ? [h("div", { class: "mc-grupo-tit" }, h("h2", { text: "A pagar" }), h("span", { class: "muted small num", text: fmt(t.falta) })), h("ul", { class: "mc-lista" }, pend.map(item))] : h("p", { class: "muted", text: "Tudo pago neste mês. 🎉" }),
+          pagas.length ? [h("div", { class: "mc-grupo-tit", style: "margin-top:6px" }, h("h2", { text: "Pagas" }), h("span", { class: "muted small num", text: fmt(t.pago) })), h("ul", { class: "mc-lista" }, pagas.map(item))] : null,
+          h("p", { class: "muted small", text: "Toque no círculo para marcar como paga. Toque no nome para mudar ou apagar." }));
+      corpo = [
+        !eu && S.pessoas.length && S.faturas.size ? h("div", { class: "card notice" },
+          h("p", { text: "Quem é você na fatura do cartão? Escolha uma vez e a sua parte entra aqui sozinha, como uma conta do mês." }), seletorEu) : null,
+        mc && PL.importou === null ? h("div", { class: "card" },
+          h("p", { text: `Este celular tem ${mc.n} conta${mc.n === 1 ? "" : "s"} anotada${mc.n === 1 ? "" : "s"} no app Minhas contas. Quer trazer para cá (no “Só meu”)? Nada é apagado de lá.` }),
+          h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "pl-trazer-mc", text: "Trazer as contas" }))) : null,
+        PL.importou !== null && PL.importou >= 0 ? h("p", { class: "muted small", text: PL.importou ? `${PL.importou} conta${PL.importou === 1 ? "" : "s"} e renda${PL.importou === 1 ? "" : "s"} trazida${PL.importou === 1 ? "" : "s"} do Minhas contas.` : "Tudo do Minhas contas já estava aqui." }) : null,
+        tiles, renda, lista, metasCard];
+    }
+    fill(el, nav, filtro, sub, PL.erro ? h("p", { class: "small txt-erro", text: textoErroConta(PL.erro) }) : null, ...corpo,
+      PL.aviso ? h("div", { class: "mc-aviso", role: "status", text: PL.aviso }) : null);
   }
 
   // ---------- gráficos ----------
@@ -3042,7 +3321,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "backup-baixar") baixarBackup();
     else if (act === "backup-enviar") enviarBackup();
     else if (act === "nuvem-atualizar") buscar();
-    else if (act.startsWith("pl-")) acaoPL(b);
+    else if (act.startsWith("pl-") || act.startsWith("mc-")) acaoPL(b);
+    else if (act === "bv-google") { CT.erro = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()).then(desenharBoasVindas); }); desenharBoasVindas(); }
+    else if (act === "bv-depois") { try { sessionStorage.setItem(K_BV, "1"); } catch (_) { /* ignora */ } desenharBoasVindas(); }
     else if (act === "conta-google") acaoConta(() => CT.api.entrarGoogle());
     else if (act === "conta-usar") usarGrupo(b.dataset.gid, b.dataset.nome);
     else if (act === "conta-aceitar") entrarComConvite();
@@ -3086,6 +3367,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (t.id === "chk-lembrar") { S.lembrar = t.checked; }
     else if (t.id === "chk-levar") { CT.levar = t.checked; }
     else if (t.id === "pl-eu") definirEu(t.value);
+    else if (t.id === "mc-fixa" && PL.edit) { lerFolhaPL(); desenharFolhaPL(); }
     else if (t.id === "an-parc") { $("#an-parc-box").classList.toggle("hidden", !t.checked); $("#an-valor-rot").textContent = t.checked ? "Valor de uma parcela (R$)" : "Valor (R$)"; }
     else if (t.id === "an-c-dona") { $("#an-c-nova-wrap").classList.toggle("hidden", t.value !== "__nova"); if (t.value === "__nova") $("#an-c-nova").focus(); }
     else if (t.classList.contains("an-chk-div")) somaAnotar();
@@ -3103,8 +3385,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (ev.target.id === "form-link") { abrirLinkColado($("#inp-link").value); return; }
     if (ev.target.id === "form-criar") { criarCompartilhamento($("#inp-chave-criar").value, false); return; }
     if (ev.target.id === "form-grupo") { criarGrupoConta($("#inp-grupo").value); return; }
-    if (ev.target.id === "form-pl") { enviarFormPL(); return; }
+    if (ev.target.id === "form-mc") { salvarFolhaPL(); return; }
+    if (ev.target.classList.contains("form-renda")) { salvarRendaPL(ev.target); return; }
     if (ev.target.classList.contains("form-meta")) { guardarNaMeta(ev.target); return; }
+    if (ev.target.classList.contains("form-nova-meta")) { novaMeta(ev.target); return; }
     if (S.readOnly || !S.db) return;
     if (ev.target.id === "form-regra") {
       const p = $("#inp-padrao").value; const d = $("#sel-dono").value;
@@ -3188,7 +3472,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       }
     }, () => {});
     if (NV.ativo) iniciarNuvem();
-    if (CT.ativo || CT.convite) carregarConta();
+    if (CT.ligado) carregarConta();
     if (CT.ativo) {
       window.addEventListener("online", () => { if (CT.erro === "rede") CT.erro = ""; enviarConta(); });
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") enviarConta(); });

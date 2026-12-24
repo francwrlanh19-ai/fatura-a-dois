@@ -71,8 +71,12 @@ ok(!!p.d.querySelector("#btn-instalar"), "botão Instalar no celular existe");
 p.w.close();
 p = abrir(inicial, true, "https://francwrlanh19-ai.github.io/fatura-a-dois/");
 await ate(() => p.d.querySelector('[data-act="pl-ir-conta"], [data-act="conta-google"]'));
-ok(!p.d.querySelector("#mes").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Seu mês num lugar só"), "o app abre no Mês (orçamento) e pede para entrar");
+await ate(() => !p.d.querySelector("#boas-vindas").classList.contains("hidden"));
+ok(!p.d.querySelector("#boas-vindas").classList.contains("hidden") && textoDe(p.d, "#boas-vindas").includes("Entrar com Google"), "a primeira coisa que aparece é Entrar com Google");
+ok(!p.d.querySelector("#mes").classList.contains("hidden"), "por trás, o app abre no Mês (orçamento)");
 ok(p.d.querySelector('#abas .tab[aria-pressed="true"]').textContent === "Mês" && !!p.d.querySelector('#abas [data-aba="separar"]') && p.d.querySelector('#abas [data-aba="separar"]').textContent === "Cartão", "abas: Mês primeiro, divisão do cartão na aba Cartão");
+clicar(p.d, p.w, '[data-act="bv-depois"]'); await espera(100);
+ok(p.d.querySelector("#boas-vindas").classList.contains("hidden"), "“Agora não” fecha a tela de entrada");
 p.w.close();
 
 // 2) com configuração: entrar, criar grupo levando os dados
@@ -118,44 +122,52 @@ ok(Object.keys(JSON.parse(p.snap()["fatura-a-dois:conta:pendentes:" + conta.gid]
 await fsMod.setDoc(fsMod.doc(dbTeste, "grupos", conta.gid, "regras", "outro-cel"), { padrao: "loja do outro", dono: pid });
 await ate(() => textoDe(p.d, "#ajustes").includes("loja do outro"), 4000);
 ok(textoDe(p.d, "#ajustes").includes("loja do outro"), "regra criada em outro celular aparece aqui");
-// planejamento do mês
+// orçamento do mês (como o Minhas contas)
 clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
-await ate(() => p.d.querySelector("#form-pl"), 10000);
-ok(!!p.d.querySelector("#form-pl") && textoDe(p.d, "#mes").includes("Entrou"), "aba Mês abre com o resumo");
-async function lancar(tipo, campos) {
-  clicar(p.d, p.w, `[data-act="pl-tipo"][data-t="${tipo}"]`);
-  await ate(() => p.d.querySelector(`[data-act="pl-tipo"][data-t="${tipo}"][aria-pressed="true"]`));
-  for (const [id, v] of Object.entries(campos)) { const el = p.d.querySelector("#" + id); el.value = v; }
-  enviar(p.d, p.w, "#form-pl");
-  await espera(700);
+await ate(() => !p.d.querySelector("#mc-fab").classList.contains("hidden"), 10000);
+ok(!p.d.querySelector("#mc-fab").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Total de despesas"), "Mês abre como o Minhas contas, com “+ Nova conta”");
+const vals = () => [...p.d.querySelectorAll(".mc-tile .val")].map((x) => x.textContent.replace(/\s/g, " "));
+async function novaConta(campos, extra) {
+  clicar(p.d, p.w, "#mc-fab"); await ate(() => p.d.querySelector("#form-mc"));
+  if (extra) await extra();
+  for (const [id, v] of Object.entries(campos)) p.d.querySelector("#" + id).value = v;
+  enviar(p.d, p.w, "#form-mc"); await espera(700);
 }
-await lancar("entrada", { "pl-nome": "Salário", "pl-valor": "3.000,00", "pl-onde": "meu" });
-await lancar("gasto", { "pl-nome": "Feira", "pl-valor": "250", "pl-cat": "Mercado", "pl-onde": "casa" });
-await lancar("conta", { "pl-nome": "Internet", "pl-valor": "100", "pl-cat": "Contas da casa", "pl-dia": "5", "pl-onde": "casa" });
-await lancar("meta", { "pl-nome": "Viagem", "pl-valor": "5000", "pl-onde": "meu" });
-await lancar("limite", { "pl-valor": "200", "pl-cat": "Mercado", "pl-onde": "meu" });
-const tiles = () => [...p.d.querySelectorAll(".pl-tile .v")].map((x) => x.textContent.replace(/\s/g, " "));
-await ate(() => tiles()[0] && tiles()[0].includes("3.000,00"));
-ok(tiles()[0].includes("3.000,00") && tiles()[1].includes("250,00"), "entrou 3.000 e saiu 250 (" + tiles().join(" | ") + ")");
-ok(textoDe(p.d, "#mes").includes("Ainda falta pagar R$ 100,00 em 1 conta"), "conta de 100 aparece a pagar");
-clicar(p.d, p.w, '[data-act="pl-pagar"]'); await espera(800);
-ok(tiles()[1].includes("350,00"), "pagar a conta soma no que saiu (" + tiles()[1] + ")");
-ok(textoDe(p.d, "#mes").includes("R$ 250,00 de R$ 200,00"), "limite do mercado estourado aparece");
+await novaConta({ "mc-desc": "Internet", "mc-valor": "100,00" }, async () => { clicar(p.d, p.w, '[data-act="mc-onde"][data-onde="casa"]'); await espera(100); });
+await novaConta({ "mc-desc": "Feira", "mc-valor": "250" });
+await novaConta({ "mc-desc": "Aluguel", "mc-valor": "1.200,00", "mc-dia": "5" }, async () => { const f = p.d.querySelector("#mc-fixa"); f.checked = true; f.dispatchEvent(new p.w.Event("change", { bubbles: true })); await ate(() => p.d.querySelector("#mc-dia")); });
+await ate(() => vals()[0] && vals()[0].includes("1.550,00"));
+ok(vals()[0].includes("1.550,00") && vals()[1].includes("1.550,00"), "três contas: total e falta pagar 1.550 (" + vals().join(" | ") + ")");
+ok(textoDe(p.d, "#mes").includes("todo mês"), "a conta que repete aparece com “todo mês”");
+clicar(p.d, p.w, '[data-act="pl-renda"]'); await ate(() => p.d.querySelector(".form-renda"));
+p.d.querySelector(".form-renda .inp-renda").value = "3.000,00"; enviar(p.d, p.w, ".form-renda"); await espera(800);
+ok(vals()[3].includes("3.000,00") && vals()[4].includes("1.450,00"), "renda 3.000 e sobra 1.450 (" + vals()[3] + " | " + vals()[4] + ")");
+const chkFeira = [...p.d.querySelectorAll(".mc-conta")].find((x) => x.textContent.includes("Feira")).querySelector(".mc-chk");
+clicar(p.d, p.w, '.mc-chk[data-k="' + chkFeira.dataset.k + '"]'); await espera(800);
+ok(vals()[1].includes("1.300,00") && textoDe(p.d, "#mes").includes("Pagas"), "marcar a feira como paga tira da falta pagar (" + vals()[1] + ")");
+const formMeta = p.d.querySelector(".form-nova-meta"); formMeta.querySelector(".inp-meta-nome").value = "Viagem"; formMeta.querySelector(".inp-meta-alvo").value = "5000";
+enviar(p.d, p.w, ".form-nova-meta"); await espera(800);
+ok(textoDe(p.d, "#mes").includes("Viagem"), "meta criada");
 clicar(p.d, p.w, '[data-act="pl-filtro"][data-f="meu"]'); await espera(300);
-ok(tiles()[1].includes("0,00") && tiles()[0].includes("3.000,00"), "filtro Só meu mostra só o que é seu");
+ok(!textoDe(p.d, "#mes").includes("Internet") && textoDe(p.d, "#mes").includes("Feira"), "filtro Só meu esconde o que é da casa");
 clicar(p.d, p.w, '[data-act="pl-filtro"][data-f="tudo"]'); await espera(300);
+const selEu = p.d.querySelector("#pl-eu"); selEu.value = selEu.options[1].value; selEu.dispatchEvent(new p.w.Event("change", { bubbles: true }));
+await espera(800);
+ok(textoDe(p.d, "#mes").includes("do cartão") && /Nubank: sua parte|Fatura Nubank/.test(textoDe(p.d, "#mes")), "a parte do cartão entra sozinha como conta do mês");
 const dbT = fsMod.getFirestore(appMod.getApp("pessoa1"));
 const priv = (await fsMod.getDoc(fsMod.doc(dbT, "usuarios", "pessoa1"))).data().privado;
 ok(priv && priv !== conta.gid, "espaço “Só meu” é outro grupo");
-const metasPriv = await fsMod.getDocs(fsMod.collection(dbT, "grupos", priv, "metas"));
-const contasCasa = await fsMod.getDocs(fsMod.collection(dbT, "grupos", conta.gid, "contas"));
-ok(metasPriv.size === 1 && contasCasa.size === 1, "meta ficou no Só meu e a conta ficou na casa");
-ok(!(await A_GRUPOS()).some((g) => g.id === priv), "o espaço privado não aparece na lista de grupos");
-const selEu = p.d.querySelector("#pl-eu"); selEu.value = selEu.options[1].value; selEu.dispatchEvent(new p.w.Event("change", { bubbles: true }));
-await espera(800);
-ok(textoDe(p.d, "#mes").includes("Sua parte nos cartões"), "a parte do cartão entra sozinha no orçamento (" + tiles()[1] + ")");
 const cfgEu = (await fsMod.getDoc(fsMod.doc(dbT, "grupos", priv, "config", "eu"))).data();
 ok(cfgEu && cfgEu.porGrupo && cfgEu.porGrupo[conta.gid] === selEu.value, "quem é você na fatura fica salvo no Só meu");
+const contasPriv = await fsMod.getDocs(fsMod.collection(dbT, "grupos", priv, "contas"));
+const orcCasa = await fsMod.getDocs(fsMod.collection(dbT, "grupos", conta.gid, "orcamento"));
+ok(contasPriv.size === 1 && orcCasa.docs.some((d) => d.data().desc === "Internet"), "aluguel ficou no Só meu e a internet na casa");
+ok(!(await A_GRUPOS()).some((g) => g.id === priv), "o espaço privado não aparece na lista de grupos");
+clicar(p.d, p.w, '[data-act="pl-sub"][data-s="resumo"]'); await espera(300);
+ok(textoDe(p.d, "#mes").includes("Por categoria"), "Resumo mostra por categoria");
+clicar(p.d, p.w, '[data-act="pl-sub"][data-s="ajustes"]'); await espera(300);
+ok(!p.d.querySelector("#conta").classList.contains("hidden"), "Ajustes mostra Conta e família");
+clicar(p.d, p.w, '[data-act="pl-sub"][data-s="contas"]'); await espera(300);
 clicar(p.d, p.w, '[data-act="aba"][data-aba="separar"]'); await espera(300);
 
 // convite
@@ -184,9 +196,10 @@ ok(p.d.querySelectorAll("#sel-fatura option").length === 1, "a pessoa convidada 
 await ate(() => textoDe(p.d, "#conta").includes("você é membro"));
 ok(textoDe(p.d, "#conta").includes("você é membro"), "aparece como membro");
 clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
-await ate(() => p.d.querySelector(".pl-tile .v"), 10000);
+await ate(() => !p.d.querySelector("#mc-fab").classList.contains("hidden"), 10000);
+await ate(() => textoDe(p.d, "#mes").includes("Internet"), 8000);
 const t2 = textoDe(p.d, "#mes");
-ok(t2.includes("Internet") && t2.includes("Feira") && !t2.includes("Salário") && !t2.includes("Viagem"), "a pessoa convidada vê o que é da casa e não vê o “Só meu” da outra");
+ok(t2.includes("Internet") && !t2.includes("Feira") && !t2.includes("Aluguel") && !t2.includes("Viagem"), "a pessoa convidada vê o que é da casa e não vê o “Só meu” da outra");
 p.w.close();
 ok(erros.length === 0, "sem erros no console" + (erros.length ? ": " + erros.slice(0, 3).join(" | ") : ""));
 console.log(falhas ? `${falhas} FALHA(S)` : "TUDO CERTO");
