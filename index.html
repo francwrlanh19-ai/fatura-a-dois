@@ -342,7 +342,18 @@ label.toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 1
 #casa.hidden { display: none !important; }
 #casa-frame { width: 100%; height: calc(100dvh - 170px); min-height: 560px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
 body[data-view="casa"] header.top .controls, body[data-view="casa"] #nuvem-status { display: none !important; }
-body[data-view="mes"] header.top .controls, body[data-view="mes"] nav#abas { display: none !important; }
+body[data-view="mes"] header.top .controls, body[data-view="mes"] nav#abas, body[data-view="mes"] header.top p { display: none !important; }
+body[data-view="mes"] header.top h1 { font-size: 20px; }
+body[data-view="mes"] .wrap { gap: 10px; padding-top: 12px; }
+#mes { gap: 10px !important; }
+.mc-mesnav { padding: 2px !important; }
+.mc-mesnav button { height: 38px !important; font-size: 22px !important; }
+.mc-mesnav .mc-mes { font-size: 17px !important; }
+.mc-sub { padding: 3px !important; }
+.mc-sub .tab { padding: 8px 4px !important; min-height: 34px; font-size: 14px; }
+.mc-filtro button { padding: 6px 12px !important; min-height: 32px !important; font-size: 13.5px !important; }
+.mc-eu { display: flex; align-items: center; gap: 8px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.mc-eu span { flex: none; font-weight: 600; } .mc-eu select { flex: 1; min-width: 0; min-height: 36px; padding: 4px 8px; }
 html, body { overflow-x: hidden; }
 .wrap > * { min-width: 0; }
 #mes { display: grid; gap: 12px; }
@@ -2741,7 +2752,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       if ((typeof m.renda === "number" || m.guardado) && !ja["orcamento/renda~" + mes]) docs["orcamento/renda~" + mes] = { tipo: "renda", mes, valor: typeof m.renda === "number" ? m.renda : null, guardado: Number(m.guardado) || 0 };
     }
     PL.erro = "";
-    try { PL.importou = await CT.api.importar(PL.priv, docs, true); }
+    try {
+      PL.importou = await CT.api.importar(PL.priv, docs, true);
+      gravarPL("meu", "config/minhascontas", { trazidoEm: new Date().toISOString(), quantos: PL.importou });
+    }
     catch (e) { PL.erro = e.code; }
     desenharMes();
   }
@@ -2779,6 +2793,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "pl-guardar") { PL.guardar = PL.guardar === b.dataset.c ? null : b.dataset.c; desenharMes(); }
     else if (act === "pl-renda") { PL.abrirRenda = !PL.abrirRenda; desenharMes(); }
     else if (act === "pl-trazer-mc") trazerMinhasContas();
+    else if (act === "pl-mc-depois") { lsGravar("fatura-a-dois:mcDepois", "1"); desenharMes(); }
     else if (act === "pl-nova") abrirFolhaPL(null);
     else if (act === "pl-ir-conta") { CT.abrir = true; CT.assinatura = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()); }); }
     else if (act === "mc-fechar") fecharFolhaPL(true);
@@ -2875,7 +2890,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         S.pessoas.length ? h("div", { class: "card" }, h("h2", { text: "Você na fatura do cartão" }),
           h("p", { class: "muted small", text: "A sua parte nas faturas que vencem no mês entra sozinha nas suas contas (Só meu)." }), seletorEu) : null,
         mc ? h("div", { class: "card" }, h("h2", { text: "Contas do Minhas contas" }),
-          h("p", { class: "muted small", text: `Este celular tem ${mc.n} conta${mc.n === 1 ? "" : "s"} no app Minhas contas. Dá para trazer para cá (no “Só meu”); nada é apagado de lá.` }),
+          h("p", { class: "muted small", text: (PL.privDocs["config/minhascontas"] ? `Você já trouxe as contas em ${dataBR(String(PL.privDocs["config/minhascontas"].trazidoEm || "").slice(0, 10))}. Trazer de novo só copia o que ainda não está aqui. ` : "")
+            + `Este celular tem ${mc.n} conta${mc.n === 1 ? "" : "s"} no app Minhas contas. Dá para trazer para cá (no “Só meu”); nada é apagado de lá.` }),
           PL.importou !== null ? h("p", { class: "small", text: PL.importou ? `${PL.importou} item(ns) trazido(s).` : "Tudo do Minhas contas já estava aqui." }) : null,
           h("div", { class: "controls" }, h("button", { type: "button", class: "btn", "data-act": "pl-trazer-mc", text: "Trazer as contas" }))) : null];
     } else if (PL.sub !== "resumo") {
@@ -2915,12 +2931,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           pagas.length ? [h("div", { class: "mc-grupo-tit", style: "margin-top:6px" }, h("h2", { text: "Pagas" }), h("span", { class: "muted small num", text: fmt(t.pago) })), h("ul", { class: "mc-lista" }, pagas.map(item))] : null,
           h("p", { class: "muted small", text: "Toque no círculo para marcar como paga. Toque no nome para mudar ou apagar." }));
       corpo = [
-        !eu && S.pessoas.length && S.faturas.size ? h("div", { class: "card notice" },
-          h("p", { text: "Quem é você na fatura do cartão? Escolha uma vez e a sua parte entra aqui sozinha, como uma conta do mês." }), seletorEu) : null,
-        mc && PL.importou === null ? h("div", { class: "card" },
-          h("p", { text: `Este celular tem ${mc.n} conta${mc.n === 1 ? "" : "s"} anotada${mc.n === 1 ? "" : "s"} no app Minhas contas. Quer trazer para cá (no “Só meu”)? Nada é apagado de lá.` }),
-          h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "pl-trazer-mc", text: "Trazer as contas" }))) : null,
-        PL.importou !== null && PL.importou >= 0 ? h("p", { class: "muted small", text: PL.importou ? `${PL.importou} conta${PL.importou === 1 ? "" : "s"} e renda${PL.importou === 1 ? "" : "s"} trazida${PL.importou === 1 ? "" : "s"} do Minhas contas.` : "Tudo do Minhas contas já estava aqui." }) : null,
+        !eu && S.pessoas.length && S.faturas.size ? h("label", { class: "mc-eu" }, h("span", { text: "Quem é você no cartão?" }), seletorEu) : null,
+        mc && !PL.privDocs["config/minhascontas"] && PL.importou === null && !lsLer("fatura-a-dois:mcDepois") ? h("div", { class: "mc-eu" }, h("span", { text: `${mc.n} conta${mc.n === 1 ? "" : "s"} no Minhas contas` }),
+          h("button", { type: "button", class: "btn small-btn primary", "data-act": "pl-trazer-mc", text: "Trazer" }),
+          h("button", { type: "button", class: "btn small-btn", "data-act": "pl-mc-depois", "aria-label": "Não mostrar mais", text: "×" })) : null,
         tiles, renda, lista, metasCard];
     }
     fill(el, nav, filtro, sub, PL.erro ? h("p", { class: "small txt-erro", text: textoErroConta(PL.erro) }) : null, ...corpo,

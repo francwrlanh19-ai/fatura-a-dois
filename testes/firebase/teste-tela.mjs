@@ -104,6 +104,8 @@ ok(snapF.size === 1 && JSON.stringify(snapF.docs[0].data()) === JSON.stringify(b
 p.w.close();
 
 // 3) recarregado no modo conta: mostra os dados e salva mudanças no Firebase
+const hojeM = new Date(); const mesMC = hojeM.getFullYear() + "-" + String(hojeM.getMonth() + 1).padStart(2, "0");
+depois["despesas-mensais:v1"] = JSON.stringify({ ["meses/" + mesMC]: { renda: null, guardado: 0, contas: [{ id: "mc1", data: "", desc: "Luz do Minhas contas", cat: "Casa", forma: "Pix", valor: 80, obs: "", pago: false }] } });
 p = abrir(depois, true);
 A_GRUPOS = async () => { const d = (await fsMod.getDoc(fsMod.doc(fsMod.getFirestore(appMod.getApp("pessoa1")), "usuarios", "pessoa1"))).data(); return (d.grupos || []).map((id) => ({ id })); };
 await ate(() => p.d.querySelectorAll("#sel-fatura option").length > 0 && !textoDe(p.d, "#nuvem-status").includes("Carregando"));
@@ -133,6 +135,15 @@ async function novaConta(campos, extra) {
   for (const [id, v] of Object.entries(campos)) p.d.querySelector("#" + id).value = v;
   enviar(p.d, p.w, "#form-mc"); await espera(700);
 }
+ok(!!p.d.querySelector('[data-act="pl-trazer-mc"]') && textoDe(p.d, "#mes").includes("1 conta no Minhas contas"), "oferece trazer as contas do Minhas contas numa linha só");
+clicar(p.d, p.w, '#mes [data-act="pl-trazer-mc"]'); await espera(1200);
+ok(textoDe(p.d, "#mes").includes("Luz do Minhas contas") && !p.d.querySelector('#mes .mc-eu [data-act="pl-trazer-mc"]'), "trouxe a conta e a linha some");
+const lerMC = async () => (await fsMod.getDoc(fsMod.doc(fsMod.getFirestore(appMod.getApp("pessoa1")), "grupos", (await fsMod.getDoc(fsMod.doc(fsMod.getFirestore(appMod.getApp("pessoa1")), "usuarios", "pessoa1"))).data().privado, "config", "minhascontas"))).data();
+ok(!!(await lerMC()), "lembra que já trouxe (não aparece de novo)");
+clicar(p.d, p.w, [...p.d.querySelectorAll(".mc-conta")].find((x) => x.textContent.includes("Luz do Minhas")).querySelector(".mc-info").getAttribute("data-k") ? '.mc-info[data-k="' + [...p.d.querySelectorAll(".mc-conta")].find((x) => x.textContent.includes("Luz do Minhas")).querySelector(".mc-info").dataset.k + '"]' : "#x");
+await ate(() => p.d.querySelector("#form-mc"));
+p.d.querySelector("#mc-apagar") ; clicar(p.d, p.w, '[data-act="mc-apagar"]'); await espera(100); clicar(p.d, p.w, '[data-act="mc-apagar"]'); await espera(800);
+ok(!textoDe(p.d, "#mes").includes("Luz do Minhas contas"), "apagar uma conta pela folha");
 await novaConta({ "mc-desc": "Internet", "mc-valor": "100,00" }, async () => { clicar(p.d, p.w, '[data-act="mc-onde"][data-onde="casa"]'); await espera(100); });
 await novaConta({ "mc-desc": "Feira", "mc-valor": "250" });
 await novaConta({ "mc-desc": "Aluguel", "mc-valor": "1.200,00", "mc-dia": "5" }, async () => { const f = p.d.querySelector("#mc-fixa"); f.checked = true; f.dispatchEvent(new p.w.Event("change", { bubbles: true })); await ate(() => p.d.querySelector("#mc-dia")); });
