@@ -6,9 +6,9 @@
 <title>Wealth</title>
 <meta name="apple-mobile-web-app-title" content="Wealth">
 <meta name="theme-color" content="#1E6B57">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="wealth-192.png">
+<link rel="apple-touch-icon" href="wealth-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -373,7 +373,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   <header class="top">
     <div class="top-left">
       <h1>Wealth</h1>
-      <p class="muted small">Seu mês, suas metas e a fatura do cartão dividida: quem gastou o quê e quanto cada um devolve.</p>
+      <p class="muted small">Seu orçamento do mês: quanto entrou, quanto saiu, contas e metas. A fatura do cartão dividida fica na aba Cartão.</p>
     </div>
     <div class="controls">
       <label for="sel-fatura" class="muted small">Fatura</label>
@@ -393,8 +393,8 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   <div id="nuvem-status" class="nuvem-status hidden" role="status" aria-live="polite"></div>
 
   <nav id="abas" class="tabs hidden" aria-label="Telas do app">
-    <button type="button" class="tab" data-act="aba" data-aba="separar" aria-pressed="true">Separar</button>
-    <button type="button" class="tab" data-act="aba" data-aba="mes" aria-pressed="false">Mês</button>
+    <button type="button" class="tab" data-act="aba" data-aba="mes" aria-pressed="true">Mês</button>
+    <button type="button" class="tab" data-act="aba" data-aba="separar" aria-pressed="false">Cartão</button>
     <button type="button" class="tab" data-act="aba" data-aba="compras" aria-pressed="false">Compras</button>
     <button type="button" class="tab" data-act="aba" data-aba="graficos" aria-pressed="false">Gráficos</button>
     <button type="button" class="tab" data-act="aba" data-aba="casa" aria-pressed="false">Contas</button>
@@ -482,7 +482,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     carregou: { faturas: false, regras: false }, lento: false, aiBusy: false, aiMsg: "",
     upload: null, uploadErro: "", erroEscrita: "", abrirDiv: null, pessoaAberta: null, copiado: null, textoCopia: null, removendo: null,
     podeEscrever: null, souDono: null, salvandoUpload: false, uploadTitulo: "", soLeitura: false,
-    view: ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa", "#mes": "mes" }[location.hash] || "separar"), cartoes: [], anotar: null, apagando: null, filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
+    view: ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa", "#mes": "mes", "#separar": "separar" }[location.hash] || "mes"), cartoes: [], anotar: null, apagando: null, filtroCompras: "todas", buscaCompras: "", compraAberta: null, limiteCompras: 40, pessoaGraf: null, atualEscolhido: false, divModo: {}, abertos: new Set(), foco: false, pulados: new Set(), focoPrimeiro: null,
   };
 
   // ---------- texto ----------
@@ -2342,7 +2342,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   function desenharConta() {
     const el = $("#conta");
-    const mostrar = CT.ligado && !!S.db && S.view === "separar";
+    const mostrar = CT.ligado && !!S.db && (S.view === "separar" || (S.view === "mes" && !!CT.usuario));
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { CT.assinatura = ""; return; }
     const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.ocupado,
@@ -2541,7 +2541,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     }
     else if (act === "pl-apagar") { if (PL.apagar === b.dataset.c) { PL.apagar = null; gravarPL(onde, b.dataset.c, null); } else { PL.apagar = b.dataset.c; desenharMes(); } }
     else if (act === "pl-guardar") { PL.guardar = PL.guardar === b.dataset.c ? null : b.dataset.c; desenharMes(); }
-    else if (act === "pl-ir-conta") { S.view = "separar"; CT.abrir = true; CT.assinatura = ""; if (location.hash) location.hash = ""; render(); carregarConta(); setTimeout(() => { const el = $("#conta"); if (el) el.scrollIntoView({ block: "start" }); }, 50); }
+    else if (act === "pl-ir-conta") { CT.abrir = true; CT.assinatura = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()); }); }
   }
   function guardarNaMeta(form) {
     const c = form.dataset.c, onde = form.dataset.onde === "casa" ? "casa" : "meu";
@@ -2560,7 +2560,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (!CT.usuario) {
       fill(el, h("div", { class: "card" }, h("h2", { text: "Seu mês num lugar só" }),
         h("p", { text: "Quanto entrou, quanto saiu e quanto sobrou, com as contas do mês e as suas metas. Para usar, entre com a sua conta Google." }),
-        h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "pl-ir-conta", text: "Entrar com Google" }))));
+        h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": CT.api ? "conta-google" : "pl-ir-conta", disabled: CT.ocupado, text: CT.ocupado ? "Entrando…" : "Entrar com Google" })),
+        CT.erro && textoErroConta(CT.erro) ? h("p", { class: "small txt-erro", text: textoErroConta(CT.erro) }) : null));
       return;
     }
     iniciarPlanner();
@@ -2935,7 +2936,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   document.addEventListener("pointerout", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) esconderTip(); });
   document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip-v]"); if (el) mostrarTip(el); else esconderTip(); });
   window.addEventListener("scroll", () => { if (tipAlvo && tipAlvo.isConnected && document.activeElement === tipAlvo) mostrarTip(tipAlvo); else esconderTip(); }, { passive: true });
-  window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa", "#mes": "mes" }[location.hash] || "separar"); render(); });
+  window.addEventListener("hashchange", () => { S.view = ({ "#graficos": "graficos", "#compras": "compras", "#casa": "casa", "#mes": "mes", "#separar": "separar" }[location.hash] || "mes"); render(); });
 
   // ---------- eventos ----------
   function fecharMenuAdd() {
@@ -3019,7 +3020,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       render();
     }
     else if (act === "fechar-desfazer") { mostrarDesfazer = false; clearTimeout(timerDesfazer); desenharDesfazer(); }
-    else if (act === "aba") { const alvo = ["graficos", "compras", "casa", "mes"].includes(b.dataset.aba) ? b.dataset.aba : "separar"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } window.scrollTo({ top: 0 }); }
+    else if (act === "aba") { const alvo = ["graficos", "compras", "casa", "mes", "separar"].includes(b.dataset.aba) ? b.dataset.aba : "mes"; if (location.hash !== "#" + alvo) location.hash = alvo; else { S.view = alvo; render(); } window.scrollTo({ top: 0 }); }
     else if (act === "filtro-compras") { S.filtroCompras = b.dataset.f; S.limiteCompras = 40; S.compraAberta = null; render(); }
     else if (act === "abrir-compra") { const k = b.dataset.k; S.compraAberta = S.compraAberta === k ? null : k; S.abrirDiv = null; render(); }
     else if (act === "mais-compras") { S.limiteCompras += 60; render(); }

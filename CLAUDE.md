@@ -1,6 +1,6 @@
 # Wealth (antes Fatura a dois): como manter e publicar
 
-- O app aparece como **Wealth** (nome, título, manifest, ícone de moeda dourada). O repositório, o endereço e as chaves do navegador (`fatura-a-dois:*`) continuam com o nome antigo: não trocar, senão quem já usa perde os dados.
+- O app aparece como **Wealth** (nome, título, manifest, ícone de moeda dourada em `wealth-192.png`, `wealth-512.png`, `wealth-180.png`; os `icon-*.png` antigos ficam com a moeda também). O repositório, o endereço e as chaves do navegador (`fatura-a-dois:*`) continuam com o nome antigo: não trocar, senão quem já usa perde os dados.
 
 - App estático: `index.html` (HTML, CSS e JS num arquivo só), `manifest.webmanifest` e ícones. Publicado pelo GitHub Pages a partir da branch `main`, na raiz. Publicar = commit + push na `main`; o Pages atualiza sozinho em cerca de 1 minuto.
 - O app tem dois modos:
@@ -19,7 +19,7 @@
   - O Firebase JS SDK fica em `vendor/firebase/` (cópia do pacote npm, imports apontando para o arquivo local). Para trocar a versão, copie de novo os três arquivos e troque o import de `firebase-app.js`.
   - O app Minhas contas (aba Contas) ainda não lê `fatura-a-dois:conta:dados:<gid>`.
   - Testes: `testes/firebase/LEIA.md` (emulador do Firestore).
-- Aba **Mês** (`#mes`, `data-aba="mes"`): planejamento do mês, só com conta. Dois espaços: “Só meu” (grupo privado da pessoa, em `usuarios/{uid}.privado`, fora da lista de grupos) e “Da casa” (o grupo em uso no celular).
+- Aba **Mês** (`#mes`, `data-aba="mes"`) é a tela inicial (sem hash abre nela); a divisão do cartão é a aba **Cartão** (`#separar`). Planejamento do mês, só com conta. Dois espaços: “Só meu” (grupo privado da pessoa, em `usuarios/{uid}.privado`, fora da lista de grupos) e “Da casa” (o grupo em uso no celular).
   - Um documento por item, para duas pessoas não apagarem a mudança uma da outra: `orcamento/l~<id>` (`tipo` entrada ou gasto, `mes` AAAA-MM), `orcamento/pago~<mes>~<idConta>`, `orcamento/limite~<categoria>`, `contas/<id>` (conta fixa com `dia` e `desde`), `metas/<id>` (`alvo`, `guardado`).
   - A parte da pessoa nas faturas que vencem no mês entra sozinha como gasto do “Só meu” (`dadosCategorias`), depois que ela escolhe quem é na fatura (`config/eu` do espaço privado, `{ porGrupo: { gid: pid } }`).
 - Faixa “Tem uma versão nova do app” com **Atualizar**: o app confere o `index.html` ao abrir, ao voltar para a tela e a cada 5 minutos; botão “Procurar atualização” no rodapé.

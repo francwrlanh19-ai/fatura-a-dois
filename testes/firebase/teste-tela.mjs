@@ -38,12 +38,12 @@ html = html.replace(IMPORTS, "window.__carregar()").replace(/<script src="fireba
 const htmlSemConfig = html;
 
 const erros = [];
-function abrir(storage, comConfig) {
+function abrir(storage, comConfig, url) {
   const vc = new VirtualConsole();
   let recarregou = false;
   vc.on("jsdomError", (e) => { const m = String(e.message); if (/navigation/.test(m)) recarregou = true; else if (!/Not implemented: HTMLCanvas/.test(m)) erros.push(m); });
   vc.on("error", (e) => erros.push(String(e)));
-  const dom = new JSDOM(html, { url: "https://francwrlanh19-ai.github.io/fatura-a-dois/", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
+  const dom = new JSDOM(html, { url: url || "https://francwrlanh19-ai.github.io/fatura-a-dois/#separar", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
       w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} });
@@ -68,6 +68,11 @@ await ate(() => p.d.querySelectorAll("#sel-fatura option").length > 0);
 ok(p.d.querySelectorAll("#sel-fatura option").length === 1, "sem Firebase: a fatura do celular abre como antes");
 ok(p.d.querySelector("#conta").classList.contains("hidden"), "sem Firebase: a parte de conta não aparece");
 ok(!!p.d.querySelector("#btn-instalar"), "botão Instalar no celular existe");
+p.w.close();
+p = abrir(inicial, true, "https://francwrlanh19-ai.github.io/fatura-a-dois/");
+await ate(() => p.d.querySelector('[data-act="pl-ir-conta"], [data-act="conta-google"]'));
+ok(!p.d.querySelector("#mes").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Seu mês num lugar só"), "o app abre no Mês (orçamento) e pede para entrar");
+ok(p.d.querySelector('#abas .tab[aria-pressed="true"]').textContent === "Mês" && !!p.d.querySelector('#abas [data-aba="separar"]') && p.d.querySelector('#abas [data-aba="separar"]').textContent === "Cartão", "abas: Mês primeiro, divisão do cartão na aba Cartão");
 p.w.close();
 
 // 2) com configuração: entrar, criar grupo levando os dados
