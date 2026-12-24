@@ -339,7 +339,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     ajustar(); window.addEventListener("resize", ajustar);
   })();
 </script>
-<script src="firebase-config.js"></script>
+<script src="firebase-config.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">
@@ -2300,7 +2300,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
 
   function desenharConta() {
     const el = $("#conta");
-    const mostrar = CT.ligado && !!S.db && S.view === "separar" && (!S.readOnly || CT.ativo);
+    const mostrar = CT.ligado && !!S.db && S.view === "separar";
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { CT.assinatura = ""; return; }
     const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.ocupado,

@@ -33,7 +33,7 @@ const app = { initializeApp: (c) => appMod.getApps().find((x) => x.name === uidA
 let html = readFileSync(RAIZ + "/index.html", "utf8");
 const IMPORTS = /Promise\.all\(\[import\("\.\/vendor\/firebase\/firebase-app\.js"\), import\("\.\/vendor\/firebase\/firebase-auth\.js"\),\s*import\("\.\/vendor\/firebase\/firebase-firestore\.js"\), import\("\.\/conta\.js"\)\]\)/;
 if (!IMPORTS.test(html)) { console.log("FALHA não achei os imports"); process.exit(1); }
-html = html.replace(IMPORTS, "window.__carregar()").replace('<script src="firebase-config.js"></script>', "");
+html = html.replace(IMPORTS, "window.__carregar()").replace(/<script src="firebase-config.js[^"]*"><\/script>/, "");
 const htmlSemConfig = html;
 
 const erros = [];
