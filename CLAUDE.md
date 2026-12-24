@@ -9,7 +9,7 @@
     - No celular ficam `fatura-a-dois:compartilhar` (`{k: senha, t: chave}`), `fatura-a-dois:compartilhado` (a cópia) e `fatura-a-dois:compartilhado:pendentes`.
     - O link nasce no próprio app: em "Compartilhar esta fatura", quem tem os dados cola a chave, e o app gera a senha no celular e sobe tudo. Não subir dados reais por fora, nem cifrados.
 - Terceiro modo, **Conta e família (Firebase)**: só existe quando `firebase-config.js` tem a configuração do projeto (`window.FIREBASE_CONFIG`); com `null`, o app fica como antes.
-  - `conta.js` (módulo, carregado só quando precisa) fala com o Firebase: contas (Google ou e-mail e senha), grupos (uma casa cada), convites por link `…/#convite=<código>` (valem 7 dias).
+  - `conta.js` (módulo, carregado só quando precisa) fala com o Firebase: contas (só entrar com Google, escolha do dono do app), grupos (uma casa cada), convites por link `…/#convite=<código>` (valem 7 dias).
   - Firestore: `usuarios/{uid}` (lista de grupos), `grupos/{gid}`, `grupos/{gid}/membros/{uid}` (papel dono ou membro), `grupos/{gid}/<coleção>/<doc>` com os mesmos documentos do app (`faturas`, `regras`, `config`) e o planner (`orcamento`, `metas`, `contas`), `convites/{código}`.
   - Regras em `firestore.rules`: só membro lê e grava o grupo; entrar só com convite válido do grupo. Quem publica as regras é o dono do projeto, no console (Firestore → Regras).
   - No celular: `fatura-a-dois:conta` (`{gid, nome}`, o grupo em uso), `fatura-a-dois:conta:dados:<gid>` (cópia dos dados do grupo) e `fatura-a-dois:conta:pendentes:<gid>`. Os dados antigos (`fatura-a-dois:v1`, `fatura-a-dois:compartilhado`) nunca são apagados: “Parar de usar o grupo neste celular” volta para eles.

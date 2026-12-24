@@ -22,7 +22,8 @@ function authFalso(nome) {
     updateProfile: async (u, p) => { u.displayName = p.displayName; },
     signInWithEmailAndPassword: async (x, email, senha) => { if (senhas[email] !== senha) throw { code: "auth/invalid-credential" }; a.currentUser = { uid: nome, email, displayName: nome }; avisar(); },
     signOut: async () => { a.currentUser = null; avisar(); },
-    GoogleAuthProvider: class {}, signInWithPopup: async () => { throw { code: "auth/popup-closed-by-user" }; },
+    GoogleAuthProvider: class {},
+    signInWithPopup: async () => { if (a.cancelar) { a.cancelar = false; throw { code: "auth/popup-closed-by-user" }; } a.currentUser = { uid: nome, email: nome + "@teste.invalid", displayName: nome + " Teste" }; avisar(); },
     sendPasswordResetEmail: async () => {},
   };
 }
@@ -42,12 +43,10 @@ function ouvir(api, gid) {
 }
 
 const A = pessoa("a"), B = pessoa("b"), C = pessoa("c");
-await A.api.criarContaEmail("Francisco Teste", "a@teste.invalid", "senha123");
-await B.api.criarContaEmail("Beatriz Teste", "b@teste.invalid", "senha123");
-await C.api.criarContaEmail("Carlos Teste", "c@teste.invalid", "senha123");
-ok(A.api.usuario().nome === "Francisco Teste", "conta com e-mail e nome");
-try { await B.api.entrarEmail("b@teste.invalid", "errada"); ok(false, "senha errada"); } catch (e) { ok(e.code === "senha-errada", "senha errada vira 'senha-errada' (" + e.code + ")"); }
-await B.api.entrarEmail("b@teste.invalid", "senha123");
+A.auth().cancelar = true;
+try { await A.api.entrarGoogle(); ok(false, "fechar a janela do Google"); } catch (e) { ok(e.code === "cancelou", "fechar a janela do Google vira 'cancelou'"); }
+await A.api.entrarGoogle(); await B.api.entrarGoogle(); await C.api.entrarGoogle();
+ok(A.api.usuario().nome === "a Teste", "entrou com Google");
 
 const gid = await A.api.criarGrupo("Casa A");
 ok(/^[A-Za-z0-9]{10,40}$/.test(gid), "grupo criado: " + gid);

@@ -22,7 +22,8 @@ const auth = {
   updateProfile: async (u, p) => { u.displayName = p.displayName; avisarAuth(); },
   signInWithEmailAndPassword: async (x, email, senha) => { if (senhas[email] !== senha) throw { code: "auth/invalid-credential" }; authEstado.currentUser = { uid: uidAtual, email, displayName: "X" }; avisarAuth(); },
   signOut: async () => { authEstado.currentUser = null; avisarAuth(); },
-  GoogleAuthProvider: class {}, signInWithPopup: async () => { throw { code: "auth/popup-closed-by-user" }; },
+  GoogleAuthProvider: class {},
+  signInWithPopup: async () => { authEstado.currentUser = { uid: uidAtual, email: uidAtual + "@teste.invalid", displayName: uidAtual === "pessoa1" ? "Pessoa Um" : "Pessoa Dois" }; avisarAuth(); },
   sendPasswordResetEmail: async () => {},
 };
 const conectados = new Set();
@@ -73,14 +74,11 @@ p = abrir(inicial, true);
 await ate(() => !p.d.querySelector("#conta").classList.contains("hidden"));
 ok(!p.d.querySelector("#conta").classList.contains("hidden") && textoDe(p.d, "#conta").includes("Conta e família"), "com Firebase: aparece “Conta e família”");
 const det = p.d.querySelector("#det-conta"); det.open = true; det.dispatchEvent(new p.w.Event("toggle"));
-await ate(() => p.d.querySelector("#form-conta"));
-ok(!!p.d.querySelector("#form-conta"), "abre o formulário de entrar");
-clicar(p.d, p.w, '[data-act="conta-form"]');
-await ate(() => p.d.querySelector("#inp-conta-nome"));
-p.d.querySelector("#inp-conta-nome").value = "Pessoa Um"; p.d.querySelector("#inp-conta-email").value = "um@teste.invalid"; p.d.querySelector("#inp-conta-senha").value = "senha123";
-enviar(p.d, p.w, "#form-conta");
+await ate(() => p.d.querySelector('[data-act="conta-google"]'));
+ok(!!p.d.querySelector('[data-act="conta-google"]') && !p.d.querySelector('#conta input[type="password"]'), "mostra só “Entrar com Google”");
+clicar(p.d, p.w, '[data-act="conta-google"]');
 await ate(() => p.d.querySelector("#form-grupo button") && !p.d.querySelector("#form-grupo button").disabled && textoDe(p.d, "#conta").includes("Pessoa Um"));
-ok(textoDe(p.d, "#conta").includes("Você entrou como Pessoa Um"), "conta criada e entrou");
+ok(textoDe(p.d, "#conta").includes("Você entrou como Pessoa Um"), "entrou com Google");
 ok(p.d.querySelector("#chk-levar") && p.d.querySelector("#chk-levar").checked, "oferece levar os dados do celular (marcado)");
 p.d.querySelector("#inp-grupo").value = "Casa de Teste";
 enviar(p.d, p.w, "#form-grupo");
@@ -124,12 +122,9 @@ p.w.close();
 // 4) outra pessoa abre o convite num celular novo
 uidAtual = "pessoa2"; authEstado.currentUser = null;
 p = abrir({ "fatura-a-dois:convite": link.split("#convite=")[1] }, true);
-await ate(() => p.d.querySelector("#form-conta"));
-ok(!!p.d.querySelector("#form-conta"), "com convite, o celular novo já pede para entrar");
-clicar(p.d, p.w, '[data-act="conta-form"]');
-await ate(() => p.d.querySelector("#inp-conta-nome"));
-p.d.querySelector("#inp-conta-nome").value = "Pessoa Dois"; p.d.querySelector("#inp-conta-email").value = "dois@teste.invalid"; p.d.querySelector("#inp-conta-senha").value = "senha123";
-enviar(p.d, p.w, "#form-conta");
+await ate(() => p.d.querySelector('[data-act="conta-google"]'));
+ok(!!p.d.querySelector('[data-act="conta-google"]'), "com convite, o celular novo já pede para entrar");
+clicar(p.d, p.w, '[data-act="conta-google"]');
 await ate(() => p.d.querySelector('[data-act="conta-aceitar"]') && !p.d.querySelector('[data-act="conta-aceitar"]').disabled);
 ok(textoDe(p.d, "#conta").includes("convidado para o grupo “Casa de Teste”"), "mostra o convite para o grupo");
 clicar(p.d, p.w, '[data-act="conta-aceitar"]');

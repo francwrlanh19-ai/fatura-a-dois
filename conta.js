@@ -1,4 +1,4 @@
-// Contas e grupos no Firebase (Google). Só é carregado quando firebase-config.js tem a configuração do projeto.
+// Contas (entrar com Google) e grupos no Firebase. Só é carregado quando firebase-config.js tem a configuração do projeto.
 // Firestore:
 //   usuarios/{uid}                 { grupos: [gid] }                       só o próprio usuário lê e grava
 //   grupos/{gid}                   { nome, criadoPor, criadoEm }
@@ -30,10 +30,6 @@ export function criarConta(fb, config) {
     if (/permission|unauthenticated/.test(c)) return { code: "permissao" };
     if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return { code: "cancelou" };
     if (/popup-blocked/.test(c)) return { code: "popup" };
-    if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return { code: "senha-errada" };
-    if (/email-already-in-use/.test(c)) return { code: "email-usado" };
-    if (/invalid-email/.test(c)) return { code: "email-invalido" };
-    if (/weak-password/.test(c)) return { code: "senha-fraca" };
     if (/too-many-requests/.test(c)) return { code: "muitas" };
     if (/unauthorized-domain/.test(c)) return { code: "dominio" };
     if (/operation-not-allowed/.test(c)) return { code: "desligado" };
@@ -46,14 +42,6 @@ export function criarConta(fb, config) {
     // ---- entrar e sair ----
     aoMudarUsuario(cb) { return A.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "" } : null)); },
     entrarGoogle: () => tentar(() => A.signInWithPopup(auth, new A.GoogleAuthProvider())),
-    entrarEmail: (email, senha) => tentar(() => A.signInWithEmailAndPassword(auth, String(email).trim(), senha)),
-    async criarContaEmail(nome, email, senha) {
-      return tentar(async () => {
-        const c = await A.createUserWithEmailAndPassword(auth, String(email).trim(), senha);
-        if (nome) await A.updateProfile(c.user, { displayName: String(nome).trim().slice(0, 40) });
-      });
-    },
-    esqueciSenha: (email) => tentar(() => A.sendPasswordResetEmail(auth, String(email).trim())),
     sair: () => tentar(() => A.signOut(auth)),
     usuario() { const u = auth.currentUser; return u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "" } : null; },
 

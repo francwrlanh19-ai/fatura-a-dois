@@ -26,4 +26,4 @@ Abra o site no Chrome (Android) e toque em **Instalar** no aviso, ou em **Instal
 
 ## Conta e família (Firebase)
 
-Quando o projeto do Firebase estiver ligado, aparece **Conta e família**: cada pessoa entra com a conta dela (Google ou e-mail), cada casa tem o seu grupo, e só quem foi convidado vê os dados do grupo. O convite é um link que vale 7 dias.
+Quando o projeto do Firebase estiver ligado, aparece **Conta e família**: cada pessoa entra com a conta Google dela, cada casa tem o seu grupo, e só quem foi convidado vê os dados do grupo. O convite é um link que vale 7 dias.

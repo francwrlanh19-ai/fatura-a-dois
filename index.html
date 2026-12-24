@@ -2109,7 +2109,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   const K_CONTA = "fatura-a-dois:conta", K_CONTA_DADOS = "fatura-a-dois:conta:dados:", K_CONTA_PEND = "fatura-a-dois:conta:pendentes:", K_CONVITE = "fatura-a-dois:convite";
   const CT = { ligado: !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey), api: null, carregando: false, falhou: false, usuario: undefined,
     grupos: null, ativo: false, gid: "", nomeGrupo: "", papel: "", pronto: false, remoto: {}, servidor: new Set(), parar: null,
-    enviando: new Set(), erro: "", msg: "", form: "entrar", ocupado: false, convite: "", conviteInfo: null, membros: null,
+    enviando: new Set(), erro: "", msg: "", ocupado: false, convite: "", conviteInfo: null, membros: null,
     link: "", copiou: false, levar: true, assinatura: "", cols: [], abrir: false, confirmar: null, trazidos: null };
   function lerConta() {
     try { const c = JSON.parse(lsLer(K_CONTA) || "null"); return c && typeof c.gid === "string" && /^[A-Za-z0-9]{10,40}$/.test(c.gid) ? c : null; } catch (_) { return null; }
@@ -2133,13 +2133,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       case "permissao": return "Sua conta não tem acesso a este grupo (talvez tenha sido tirada dele). Peça um convite novo para quem é dono do grupo.";
       case "cancelou": return "";
       case "popup": return "O navegador bloqueou a janela do Google. Toque de novo em “Entrar com Google” e deixe a janela abrir.";
-      case "senha-errada": return "E-mail ou senha não conferem. Confira e tente de novo, ou toque em “Esqueci a senha”.";
-      case "email-usado": return "Já existe uma conta com esse e-mail. Toque em “Já tenho conta” e entre com ela.";
-      case "email-invalido": return "Esse e-mail não parece certo. Confira e tente de novo.";
-      case "senha-fraca": return "A senha precisa ter pelo menos 6 letras ou números.";
       case "muitas": return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
       case "dominio": return "O Firebase ainda não aceita entrar por este endereço. No console do Firebase, em Authentication → Configurações → Domínios autorizados, adicione francwrlanh19-ai.github.io.";
-      case "desligado": return "Esse jeito de entrar está desligado no Firebase. Ligue em Authentication → Método de login.";
+      case "desligado": return "O login com Google está desligado no Firebase. Ligue em Authentication → Método de login → Google.";
       case "convite": return "Esse convite não existe mais. Peça um link novo para quem te convidou.";
       case "vencido": return "Esse convite venceu (eles valem 7 dias). Peça um link novo para quem te convidou.";
       case "carregar": return "Não consegui abrir a parte de contas agora. Confira a internet e recarregue a página.";
@@ -2306,7 +2302,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const mostrar = CT.ligado && !!S.db && S.view === "separar" && (!S.readOnly || CT.ativo);
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { CT.assinatura = ""; return; }
-    const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.form, CT.ocupado,
+    const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.ocupado,
       CT.conviteInfo, CT.membros, CT.link, CT.copiou, CT.levar, CT.abrir, CT.confirmar, CT.trazidos, S.faturas.size, CT.pronto]);
     if (ass === CT.assinatura) return;
     CT.assinatura = ass;
@@ -2317,18 +2313,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       corpo = [h("p", { class: "muted small", text: "Com uma conta, a família toda usa o app: cada casa tem o seu grupo, e só quem foi convidado vê as faturas e o planejamento dela." }),
         CT.falhou ? erro : h("p", { class: "muted small", text: "Carregando…" })];
     } else if (!u) {
-      const criando = CT.form === "criar";
       corpo = [
-        h("p", { class: "muted small", text: CT.ativo ? "Entre de novo para este celular voltar a sincronizar com o grupo. Enquanto isso, o que você mudar fica guardado aqui." : "Entre para usar o app com a família: cada casa tem o seu grupo, e só quem foi convidado vê os dados dela." }),
-        h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "conta-google", disabled: CT.ocupado, text: "Entrar com Google" })),
-        h("form", { class: "form-row", id: "form-conta" },
-          criando ? h("input", { type: "text", id: "inp-conta-nome", placeholder: "Seu nome", maxlength: 40, autocomplete: "name", "aria-label": "Seu nome" }) : null,
-          h("input", { type: "email", id: "inp-conta-email", placeholder: "E-mail", autocomplete: "email", autocapitalize: "off", "aria-label": "E-mail" }),
-          h("input", { type: "password", id: "inp-conta-senha", placeholder: criando ? "Crie uma senha (6 ou mais)" : "Senha", autocomplete: criando ? "new-password" : "current-password", "aria-label": "Senha" }),
-          h("button", { type: "submit", class: "btn", disabled: CT.ocupado, text: criando ? "Criar conta" : "Entrar com e-mail" })),
-        h("div", { class: "controls" },
-          h("button", { type: "button", class: "btn small-btn", "data-act": "conta-form", text: criando ? "Já tenho conta" : "Criar conta com e-mail" }),
-          !criando ? h("button", { type: "button", class: "btn small-btn", "data-act": "conta-esqueci", disabled: CT.ocupado, text: "Esqueci a senha" }) : null),
+        h("p", { class: "muted small", text: CT.ativo ? "Entre de novo para este celular voltar a sincronizar com o grupo. Enquanto isso, o que você mudar fica guardado aqui." : "Entre com a sua conta Google para usar o app com a família: cada casa tem o seu grupo, e só quem foi convidado vê os dados dela." }),
+        h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "conta-google", disabled: CT.ocupado, text: CT.ocupado ? "Entrando…" : "Entrar com Google" })),
         CT.msg ? h("p", { class: "small", text: CT.msg }) : null, erro];
     } else {
       const quem = h("p", { class: "small", text: "Você entrou como " + (u.nome || u.email) + (u.nome && u.email ? " (" + u.email + ")" : "") + "." });
@@ -2778,12 +2765,6 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "backup-enviar") enviarBackup();
     else if (act === "nuvem-atualizar") buscar();
     else if (act === "conta-google") acaoConta(() => CT.api.entrarGoogle());
-    else if (act === "conta-form") { CT.form = CT.form === "criar" ? "entrar" : "criar"; CT.erro = ""; CT.msg = ""; desenharConta(); }
-    else if (act === "conta-esqueci") {
-      const email = ($("#inp-conta-email") || {}).value || "";
-      if (!/.+@.+\..+/.test(email.trim())) { CT.erro = ""; CT.msg = "Escreva o seu e-mail no campo acima e toque de novo em “Esqueci a senha”."; desenharConta(); }
-      else acaoConta(async () => { await CT.api.esqueciSenha(email); CT.msg = "Mandei um e-mail para " + email.trim() + " com o link para criar uma senha nova. Olhe também no spam."; });
-    }
     else if (act === "conta-usar") usarGrupo(b.dataset.gid, b.dataset.nome);
     else if (act === "conta-aceitar") entrarComConvite();
     else if (act === "conta-recusar") { lsGravar(K_CONVITE, null); CT.convite = ""; CT.conviteInfo = null; desenharConta(); }
@@ -2841,15 +2822,6 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (ev.target.id === "form-chave") { salvarChave($("#inp-chave").value); return; }
     if (ev.target.id === "form-link") { abrirLinkColado($("#inp-link").value); return; }
     if (ev.target.id === "form-criar") { criarCompartilhamento($("#inp-chave-criar").value, false); return; }
-    if (ev.target.id === "form-conta") {
-      const email = $("#inp-conta-email").value, senha = $("#inp-conta-senha").value, nomeC = $("#inp-conta-nome") ? $("#inp-conta-nome").value : "";
-      if (!email.trim() || !senha) { CT.erro = ""; CT.msg = "Preencha o e-mail e a senha."; desenharConta(); return; }
-      acaoConta(async () => {
-        if (CT.form === "criar") { await CT.api.criarContaEmail(nomeC, email, senha); CT.usuario = CT.api.usuario(); }
-        else await CT.api.entrarEmail(email, senha);
-      });
-      return;
-    }
     if (ev.target.id === "form-grupo") { criarGrupoConta($("#inp-grupo").value); return; }
     if (S.readOnly || !S.db) return;
     if (ev.target.id === "form-regra") {
