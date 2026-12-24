@@ -8,6 +8,16 @@
     - Com uma chave fine-grained (Contents: Read and write, só neste repositório), ele edita e grava pela API (`PUT contents`), juntando com o que mudou no GitHub.
     - No celular ficam `fatura-a-dois:compartilhar` (`{k: senha, t: chave}`), `fatura-a-dois:compartilhado` (a cópia) e `fatura-a-dois:compartilhado:pendentes`.
     - O link nasce no próprio app: em "Compartilhar esta fatura", quem tem os dados cola a chave, e o app gera a senha no celular e sobe tudo. Não subir dados reais por fora, nem cifrados.
+- Terceiro modo, **Conta e família (Firebase)**: só existe quando `firebase-config.js` tem a configuração do projeto (`window.FIREBASE_CONFIG`); com `null`, o app fica como antes.
+  - `conta.js` (módulo, carregado só quando precisa) fala com o Firebase: contas (Google ou e-mail e senha), grupos (uma casa cada), convites por link `…/#convite=<código>` (valem 7 dias).
+  - Firestore: `usuarios/{uid}` (lista de grupos), `grupos/{gid}`, `grupos/{gid}/membros/{uid}` (papel dono ou membro), `grupos/{gid}/<coleção>/<doc>` com os mesmos documentos do app (`faturas`, `regras`, `config`) e o planner (`orcamento`, `metas`, `contas`), `convites/{código}`.
+  - Regras em `firestore.rules`: só membro lê e grava o grupo; entrar só com convite válido do grupo. Quem publica as regras é o dono do projeto, no console (Firestore → Regras).
+  - No celular: `fatura-a-dois:conta` (`{gid, nome}`, o grupo em uso), `fatura-a-dois:conta:dados:<gid>` (cópia dos dados do grupo) e `fatura-a-dois:conta:pendentes:<gid>`. Os dados antigos (`fatura-a-dois:v1`, `fatura-a-dois:compartilhado`) nunca são apagados: “Parar de usar o grupo neste celular” volta para eles.
+  - Ao criar um grupo, o app pode levar para ele o que está no celular; “Trazer o que faltar para o grupo” copia só o que o grupo ainda não tem.
+  - O Firebase JS SDK fica em `vendor/firebase/` (cópia do pacote npm, imports apontando para o arquivo local). Para trocar a versão, copie de novo os três arquivos e troque o import de `firebase-app.js`.
+  - O app Minhas contas (aba Contas) ainda não lê `fatura-a-dois:conta:dados:<gid>`.
+  - Testes: `testes/firebase/LEIA.md` (emulador do Firestore).
+- Instalar no celular: `sw.js` (sempre tenta a internet primeiro e guarda cópia para abrir sem sinal; só cuida dos arquivos do app) e o aviso “Instale o Fatura a dois” (Android instala pelo botão; iPhone mostra os passos). Ao mudar os arquivos guardados no `sw.js`, aumente a versão de `CACHE`.
 - Nunca commitar CSV de fatura, arquivo de backup, a senha do link nem uma chave do GitHub. O `.gitignore` já bloqueia CSV e backup.
   - O único dado de verdade no repositório é o `dados.json` cifrado da branch `dados`, que o app grava sozinho.
   - Não apagar essa branch nem editar o arquivo à mão. Os dados só mudam pelo próprio app (inclusive restaurar um backup). O `testes/cifra.py` é só para os testes.

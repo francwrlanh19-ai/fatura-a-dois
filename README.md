@@ -19,3 +19,11 @@ Com o link de compartilhamento (ele termina em `#k=` e uma senha), qualquer celu
 - Quem só tem o link, só vê. A fatura se atualiza sozinha.
 - Para editar em outro celular, abra o link e cole a mesma chave em **Compartilhamento → Chave de edição**. A chave fica só no celular de quem edita.
 - Para criar a chave, use github.com/settings/personal-access-tokens/new. Dê acesso só a este repositório, com **Contents: Read and write**.
+
+## Instalar no celular
+
+Abra o site no Chrome (Android) e toque em **Instalar** no aviso, ou em **Instalar no celular**, lá embaixo. No iPhone, no Safari: Compartilhar → Adicionar à Tela de Início. É de graça, sem loja de apps, e abre mesmo sem internet.
+
+## Conta e família (Firebase)
+
+Quando o projeto do Firebase estiver ligado, aparece **Conta e família**: cada pessoa entra com a conta dela (Google ou e-mail), cada casa tem o seu grupo, e só quem foi convidado vê os dados do grupo. O convite é um link que vale 7 dias.

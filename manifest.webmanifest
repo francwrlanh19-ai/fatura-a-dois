@@ -1,5 +1,7 @@
 {
+  "id": "./",
   "name": "Fatura a dois",
+  "description": "Divide a fatura do cartão e organiza as finanças da casa.",
   "short_name": "Fatura",
   "start_url": "./",
   "scope": "./",

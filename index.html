@@ -223,6 +223,13 @@ html.celular {
   .foco-desc { font-size: 18px; }
 }
 
+.inst { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(440px, calc(100% - 24px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 14px 16px; }
+.inst .inst-tit { font: 700 17px/1.2 var(--font-d); margin: 0 0 6px; }
+.inst p, .inst ol { margin: 0 0 10px; }
+.inst ol { padding-left: 20px; }
+.inst li { margin: 4px 0; }
 .desfazer { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   width: min(520px, calc(100% - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 12px;
   background: var(--ink); color: var(--bg); box-shadow: 0 6px 24px rgba(0,0,0,.22); font-size: 14px; }
@@ -332,6 +339,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     ajustar(); window.addEventListener("resize", ajustar);
   })();
 </script>
+<script src="firebase-config.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -392,13 +400,24 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
   <section id="separadas" class="card hidden"></section>
   <section id="pagamentos" class="card hidden"></section>
   <section id="ajustes" class="card hidden"></section>
+  <section id="conta" class="card hidden"></section>
   <section id="nuvem" class="card hidden"></section>
   <div id="desfazer" class="desfazer hidden" role="status" aria-live="polite"></div>
 
   <footer>
     <p id="rodape-dados">Os dados ficam guardados só neste celular, dentro do navegador. Nada vai pra internet. Faça um backup de vez em quando (em “Backup”, lá embaixo) e guarde o arquivo.</p>
     <p>As outras pessoas não precisam abrir o app: toque no nome de cada uma, use “Copiar resumo” e mande a parte dela.</p>
+    <p><button type="button" class="btn small-btn" id="btn-instalar">Instalar no celular</button></p>
   </footer>
+  <div id="inst" class="inst hidden" role="dialog" aria-modal="false" aria-labelledby="inst-tit">
+    <p class="inst-tit" id="inst-tit">Instale o Fatura a dois</p>
+    <p class="small" id="inst-txt">Fica na tela inicial como um app, abre em tela cheia e funciona mesmo sem internet. É de graça e não precisa da loja.</p>
+    <ol class="small hidden" id="inst-passos"></ol>
+    <div class="controls">
+      <button type="button" class="btn primary" id="inst-sim">Instalar</button>
+      <button type="button" class="btn" id="inst-nao">Agora não</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1360,7 +1379,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     av.classList.toggle("bad", S.semDb || (S.readOnly && !S.soLeitura));
     desenharNuvemStatus();
     desenharDesfazer();
-    $("#rodape-dados").textContent = NV.ativo
+    $("#rodape-dados").textContent = CT.ativo
+      ? `Os dados do grupo “${CT.nomeGrupo || "da sua casa"}” ficam na sua conta (Firebase, do Google) e numa cópia neste celular. Só quem está no grupo vê.`
+      : NV.ativo
       ? "Os dados ficam neste celular e numa cópia no GitHub, trancada com a senha que vai no link. Sem o link, ninguém consegue ler."
       : "Os dados ficam guardados só neste celular, dentro do navegador. Nada vai pra internet. Faça um backup de vez em quando (em “Backup”, lá embaixo) e guarde o arquivo.";
 
@@ -1555,7 +1576,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
                 S.pessoas.map((p) => h("option", { value: p.id, selected: p.id === c.dona, text: p.nome })))));
           }))),
       h("details", { "data-abre": "backup", open: S.abertos.has("backup") ? true : null }, h("summary", null, h("span", { class: "s-left", text: "Backup" }), h("span", { class: "muted small", text: ultimoBackup() ? "último: " + dataBR(ultimoBackup().slice(0, 10)) : "nenhum ainda" })),
-        h("p", { class: "muted small", text: "Os dados ficam só neste celular. Um backup é um arquivo com tudo: pessoas, regras e faturas. Guarde ou mande pra você no WhatsApp; pra abrir em outro celular, é só restaurar lá." }),
+        h("p", { class: "muted small", text: CT.ativo ? "Um backup é um arquivo com tudo do grupo: pessoas, regras e faturas. Restaurar um backup aqui troca os dados do grupo para todo mundo dele."
+          : "Os dados ficam só neste celular. Um backup é um arquivo com tudo: pessoas, regras e faturas. Guarde ou mande pra você no WhatsApp; pra abrir em outro celular, é só restaurar lá." }),
         h("div", { class: "controls" },
           podeEnviar() ? h("button", { type: "button", class: "btn", "data-act": "backup-enviar", text: "Enviar backup" }) : null,
           h("button", { type: "button", class: "btn", "data-act": "backup-baixar", text: "Baixar backup" }),
@@ -1974,6 +1996,17 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   }
   function desenharNuvemStatus() {
     const el = $("#nuvem-status");
+    if (CT.ativo && S.db) {
+      const pend = Object.keys(pendConta()).length;
+      const salvo = !CT.erro && CT.pronto && !!CT.usuario && !pend;
+      el.classList.toggle("hidden", salvo);
+      const txt = CT.erro && textoErroConta(CT.erro) ? textoErroConta(CT.erro)
+        : CT.usuario === null ? "Você saiu da conta. Entre de novo em “Conta e família”, lá embaixo, para sincronizar com o grupo."
+        : !CT.pronto ? "Carregando os dados do grupo…"
+        : pend ? (CT.enviando.size ? "Salvando…" : "Salvando em instantes…") : "Tudo salvo.";
+      fill(el, h("span", { class: "nv-dot" + (CT.erro ? " bad" : " edit") }), h("span", { class: "nv-txt", text: txt }));
+      return;
+    }
     if (!NV.ativo || !S.db) { el.classList.add("hidden"); return; }
     const pend = nPend(), mudou = NV.alteradoEm ? " Última mudança: " + quando(NV.alteradoEm) + "." : "";
     // tudo salvo: a faixa some; ela só aparece ao carregar, ao salvar, com erro ou para quem só vê
@@ -1989,8 +2022,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       !NV.token || NV.erro ? h("button", { type: "button", class: "btn small-btn", "data-act": "nuvem-atualizar", disabled: NV.buscando, text: NV.buscando ? "Atualizando…" : "Atualizar" }) : null);
   }
   function desenharNuvem() {
+    desenharConta();
     const el = $("#nuvem");
-    const mostrar = !!S.db && S.view === "separar" && (NV.ativo ? NV.pronto : S.carregou.faturas);
+    const mostrar = !!S.db && !CT.ativo && S.view === "separar" && (NV.ativo ? NV.pronto : S.carregou.faturas);
     el.classList.toggle("hidden", !mostrar);
     if (!mostrar) { NV.assinatura = ""; return; }
     const pend = nPend();
@@ -2067,6 +2101,301 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       else if (NV.token && nPend()) enviar();
     });
     window.addEventListener("online", () => { buscar(); });
+  }
+
+  // ---------- conta e grupos (Firebase) ----------
+  // Só aparece quando firebase-config.js tem a configuração do projeto. Cada grupo é uma casa: quem é membro vê e edita os dados dele.
+  // Os dados do grupo ficam também neste celular (K_CONTA_DADOS + gid), para abrir rápido e sem internet; o que muda aqui sobe para o Firebase.
+  const K_CONTA = "fatura-a-dois:conta", K_CONTA_DADOS = "fatura-a-dois:conta:dados:", K_CONTA_PEND = "fatura-a-dois:conta:pendentes:", K_CONVITE = "fatura-a-dois:convite";
+  const CT = { ligado: !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey), api: null, carregando: false, falhou: false, usuario: undefined,
+    grupos: null, ativo: false, gid: "", nomeGrupo: "", papel: "", pronto: false, remoto: {}, servidor: new Set(), parar: null,
+    enviando: new Set(), erro: "", msg: "", form: "entrar", ocupado: false, convite: "", conviteInfo: null, membros: null,
+    link: "", copiou: false, levar: true, assinatura: "", cols: [], abrir: false, confirmar: null, trazidos: null };
+  function lerConta() {
+    try { const c = JSON.parse(lsLer(K_CONTA) || "null"); return c && typeof c.gid === "string" && /^[A-Za-z0-9]{10,40}$/.test(c.gid) ? c : null; } catch (_) { return null; }
+  }
+  const pendConta = () => { try { return JSON.parse(lsLer(K_CONTA_PEND + CT.gid) || "{}") || {}; } catch (_) { return {}; } };
+  const gravarPendConta = (p) => lsGravar(K_CONTA_PEND + CT.gid, Object.keys(p).length ? JSON.stringify(p) : null);
+  function marcarPendConta(caminhos) {
+    if (!CT.ativo) return;
+    const p = pendConta(); for (const c of caminhos) p[c] = (p[c] || 0) + 1;
+    gravarPendConta(p); enviarConta(); desenharNuvemStatus();
+  }
+  // Abrir o link de convite (…/#convite=CÓDIGO) guarda o código e tira ele da barra de endereço.
+  function conviteDaHash() {
+    const m = /^#convite=([A-Za-z0-9]{16,40})$/.exec(location.hash || "");
+    if (m) { lsGravar(K_CONVITE, m[1]); try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* ignora */ } }
+    const c = lsLer(K_CONVITE); CT.convite = c && /^[A-Za-z0-9]{16,40}$/.test(c) ? c : "";
+  }
+  function textoErroConta(code) {
+    switch (code) {
+      case "rede": return "Sem internet agora. O que você mudar fica neste celular e sobe quando a internet voltar.";
+      case "permissao": return "Sua conta não tem acesso a este grupo (talvez tenha sido tirada dele). Peça um convite novo para quem é dono do grupo.";
+      case "cancelou": return "";
+      case "popup": return "O navegador bloqueou a janela do Google. Toque de novo em “Entrar com Google” e deixe a janela abrir.";
+      case "senha-errada": return "E-mail ou senha não conferem. Confira e tente de novo, ou toque em “Esqueci a senha”.";
+      case "email-usado": return "Já existe uma conta com esse e-mail. Toque em “Já tenho conta” e entre com ela.";
+      case "email-invalido": return "Esse e-mail não parece certo. Confira e tente de novo.";
+      case "senha-fraca": return "A senha precisa ter pelo menos 6 letras ou números.";
+      case "muitas": return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
+      case "dominio": return "O Firebase ainda não aceita entrar por este endereço. No console do Firebase, em Authentication → Configurações → Domínios autorizados, adicione francwrlanh19-ai.github.io.";
+      case "desligado": return "Esse jeito de entrar está desligado no Firebase. Ligue em Authentication → Método de login.";
+      case "convite": return "Esse convite não existe mais. Peça um link novo para quem te convidou.";
+      case "vencido": return "Esse convite venceu (eles valem 7 dias). Peça um link novo para quem te convidou.";
+      case "carregar": return "Não consegui abrir a parte de contas agora. Confira a internet e recarregue a página.";
+      default: return "O Firebase não respondeu agora. Tente de novo daqui a pouco.";
+    }
+  }
+  function carregarConta() {
+    if (!CT.ligado || CT.api || CT.carregando) return CT.pronta || Promise.resolve();
+    CT.carregando = true; CT.falhou = false; desenharConta();
+    CT.pronta = (async () => {
+      try {
+        const [app, auth, fs, mod] = await Promise.all([import("./vendor/firebase/firebase-app.js"), import("./vendor/firebase/firebase-auth.js"),
+          import("./vendor/firebase/firebase-firestore.js"), import("./conta.js")]);
+        CT.api = mod.criarConta({ app, auth, fs }, window.FIREBASE_CONFIG);
+        CT.cols = mod.COLECOES;
+        CT.api.aoMudarUsuario((u) => {
+          const antes = CT.usuario && CT.usuario.uid;
+          CT.usuario = u;
+          if (u && u.uid !== antes) { CT.grupos = null; atualizarGrupos(); if (CT.ativo) ligarGrupo(); }
+          if (!u) { CT.grupos = null; if (CT.parar) { CT.parar(); CT.parar = null; } }
+          if (u && CT.convite && !CT.conviteInfo) verConvite();
+          render();
+        });
+      } catch (e) { CT.falhou = true; CT.erro = "carregar"; }
+      finally { CT.carregando = false; desenharConta(); }
+    })();
+    return CT.pronta;
+  }
+  async function atualizarGrupos() {
+    try { CT.grupos = await CT.api.meusGrupos(); } catch (e) { CT.grupos = []; CT.erro = e.code; }
+    const g = CT.ativo && CT.grupos.find((x) => x.id === CT.gid);
+    if (g) { CT.nomeGrupo = g.nome; CT.papel = g.papel; lsGravar(K_CONTA, JSON.stringify({ gid: CT.gid, nome: g.nome })); }
+    desenharConta();
+  }
+  async function verConvite() {
+    try {
+      const c = await CT.api.lerConvite(CT.convite);
+      if (!c) { CT.conviteInfo = { erro: "convite" }; }
+      else CT.conviteInfo = c.vencido ? { ...c, erro: "vencido" } : c;
+    } catch (e) { CT.conviteInfo = { erro: e.code }; }
+    desenharConta();
+  }
+  // junta o que veio do Firebase com as mudanças deste celular que ainda não subiram
+  function aplicarConta() {
+    if (!CT.cols.every((c) => CT.servidor.has(c))) return; // espera todas as coleções chegarem do servidor, para não apagar nada por engano
+    const local = S.db.exportar(), pend = pendConta(), junto = {};
+    for (const col of CT.cols) Object.assign(junto, CT.remoto[col] || {});
+    for (const c of Object.keys(pend)) { if (c in local) junto[c] = local[c]; else delete junto[c]; }
+    for (const k of Object.keys(local)) if (!CT.cols.includes(k.split("/")[0])) junto[k] = local[k];
+    if (!CT.pronto) { CT.pronto = true; S.carregou.faturas = true; S.carregou.regras = true; }
+    if (!mesmosDados(junto, local)) S.db.substituir(junto, { remoto: true });
+    else render();
+  }
+  function ligarGrupo() {
+    if (!CT.api || !CT.usuario || !CT.ativo) return;
+    if (CT.parar) CT.parar();
+    CT.remoto = {}; CT.servidor = new Set();
+    CT.parar = CT.api.ouvirGrupo(CT.gid, (col, docs, completo) => {
+      CT.remoto[col] = docs; if (completo) CT.servidor.add(col);
+      if (CT.erro === "permissao" || CT.erro === "rede") CT.erro = "";
+      aplicarConta();
+    }, (e) => { CT.erro = e.code; desenharNuvemStatus(); desenharConta(); });
+    enviarConta();
+  }
+  function enviarConta() {
+    if (!CT.ativo || !CT.api || !CT.usuario) return;
+    const pend = pendConta(), local = S.db.exportar();
+    for (const c of Object.keys(pend)) {
+      if (CT.enviando.has(c)) continue;
+      const n = pend[c];
+      CT.enviando.add(c); desenharNuvemStatus();
+      CT.api.gravar(CT.gid, c, local[c]).then(() => {
+        const p = pendConta(); if (p[c] === n) { delete p[c]; gravarPendConta(p); }
+        if (CT.erro === "rede") CT.erro = "";
+      }, (e) => { CT.erro = e.code; }).finally(() => {
+        CT.enviando.delete(c); desenharNuvemStatus();
+        const p = pendConta(); if (p[c] && p[c] !== n && !CT.erro) enviarConta();
+      });
+    }
+  }
+  function usarGrupo(gid, nomeGrupo) {
+    lsGravar(K_CONTA, JSON.stringify({ gid, nome: nomeGrupo || "" }));
+    location.reload();
+  }
+  // dados que este celular tinha antes da conta (só neste celular ou da fatura compartilhada pelo GitHub)
+  function dadosAntesDaConta() {
+    const juntos = {};
+    for (const k of [K_CACHE, K_LOCAL]) {
+      try { const d = JSON.parse(lsLer(k) || "{}"); if (docsValidos(d)) for (const c of Object.keys(d)) if (!(c in juntos)) juntos[c] = d[c]; } catch (_) { /* ignora */ }
+    }
+    return Object.keys(juntos).some((k) => k.startsWith("faturas/")) ? juntos : null;
+  }
+  async function criarGrupoConta(nome) {
+    if (CT.ocupado) return;
+    CT.ocupado = true; CT.erro = ""; CT.msg = ""; desenharConta();
+    let indo = false;
+    try {
+      const gid = await CT.api.criarGrupo(nome);
+      if (CT.levar && S.db) {
+        const dados = S.db.exportar();
+        const n = await CT.api.importar(gid, dados, false);
+        lsGravar(K_CONTA_DADOS + gid, JSON.stringify(dados));
+        CT.msg = n + " documentos levados.";
+      }
+      indo = true; usarGrupo(gid, String(nome || "").trim() || "Minha casa");
+    } catch (e) { CT.erro = e.code; }
+    finally { if (!indo) { CT.ocupado = false; desenharConta(); } }
+  }
+  async function trazerAntigos() {
+    const d = dadosAntesDaConta(); if (!d || CT.ocupado) return;
+    CT.ocupado = true; CT.erro = ""; desenharConta();
+    try { const n = await CT.api.importar(CT.gid, d, true); CT.trazidos = n; }
+    catch (e) { CT.erro = e.code; }
+    finally { CT.ocupado = false; desenharConta(); }
+  }
+  async function entrarComConvite() {
+    if (CT.ocupado || !CT.conviteInfo || CT.conviteInfo.erro) return;
+    CT.ocupado = true; CT.erro = ""; desenharConta();
+    let indo = false;
+    try {
+      const gid = await CT.api.entrarNoGrupo(CT.convite);
+      lsGravar(K_CONVITE, null);
+      indo = true; usarGrupo(gid, CT.conviteInfo.nomeGrupo);
+    } catch (e) { CT.erro = e.code; }
+    finally { if (!indo) { CT.ocupado = false; desenharConta(); } }
+  }
+  async function convidar() {
+    if (CT.ocupado) return;
+    CT.ocupado = true; CT.erro = ""; desenharConta();
+    try { const c = await CT.api.criarConvite(CT.gid, CT.nomeGrupo); CT.link = location.origin + location.pathname + "#convite=" + c; }
+    catch (e) { CT.erro = e.code; }
+    finally { CT.ocupado = false; desenharConta(); }
+  }
+  async function copiarConvite() {
+    try { await navigator.clipboard.writeText(CT.link); CT.copiou = true; setTimeout(() => { CT.copiou = false; desenharConta(); }, 2500); } catch (_) { /* o link fica na tela */ }
+    desenharConta();
+  }
+  async function enviarConvite() {
+    try { await navigator.share({ title: "Fatura a dois", text: `Convite para o grupo ${CT.nomeGrupo} no Fatura a dois (vale 7 dias):`, url: CT.link }); }
+    catch (e) { if (!e || e.name !== "AbortError") copiarConvite(); }
+  }
+  async function verMembros() {
+    try { CT.membros = await CT.api.membros(CT.gid); } catch (e) { CT.erro = e.code; }
+    desenharConta();
+  }
+  async function acaoConta(fn) {
+    if (CT.ocupado) return;
+    CT.ocupado = true; CT.erro = ""; CT.msg = ""; desenharConta();
+    try { await fn(); } catch (e) { CT.erro = e.code; } finally { CT.ocupado = false; desenharConta(); }
+  }
+  function confirmarConta() {
+    const q = CT.confirmar; CT.confirmar = null;
+    if (q === "parar" || q === "sair-conta") {
+      const fim = () => { lsGravar(K_CONTA, null); location.reload(); };
+      if (q === "sair-conta") acaoConta(async () => { await CT.api.sair(); if (CT.ativo) fim(); });
+      else fim();
+    } else if (q === "sair-grupo") acaoConta(async () => { await CT.api.sairDoGrupo(CT.gid); lsGravar(K_CONTA, null); location.reload(); });
+    else if (q && q.startsWith("tirar:")) { const uid = q.slice(6); acaoConta(async () => { await CT.api.tirarMembro(CT.gid, uid); await verMembros(); }); }
+    else desenharConta();
+  }
+
+  function desenharConta() {
+    const el = $("#conta");
+    const mostrar = CT.ligado && !!S.db && S.view === "separar" && (!S.readOnly || CT.ativo);
+    el.classList.toggle("hidden", !mostrar);
+    if (!mostrar) { CT.assinatura = ""; return; }
+    const ass = JSON.stringify([CT.api ? 1 : 0, CT.carregando, CT.falhou, CT.usuario, CT.grupos, CT.ativo, CT.nomeGrupo, CT.papel, CT.erro, CT.msg, CT.form, CT.ocupado,
+      CT.conviteInfo, CT.membros, CT.link, CT.copiou, CT.levar, CT.abrir, CT.confirmar, CT.trazidos, S.faturas.size, CT.pronto]);
+    if (ass === CT.assinatura) return;
+    CT.assinatura = ass;
+    const erro = CT.erro && textoErroConta(CT.erro) ? h("p", { class: "small txt-erro", text: textoErroConta(CT.erro) }) : null;
+    const u = CT.usuario;
+    let corpo;
+    if (!CT.api) {
+      corpo = [h("p", { class: "muted small", text: "Com uma conta, a família toda usa o app: cada casa tem o seu grupo, e só quem foi convidado vê as faturas e o planejamento dela." }),
+        CT.falhou ? erro : h("p", { class: "muted small", text: "Carregando…" })];
+    } else if (!u) {
+      const criando = CT.form === "criar";
+      corpo = [
+        h("p", { class: "muted small", text: CT.ativo ? "Entre de novo para este celular voltar a sincronizar com o grupo. Enquanto isso, o que você mudar fica guardado aqui." : "Entre para usar o app com a família: cada casa tem o seu grupo, e só quem foi convidado vê os dados dela." }),
+        h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "conta-google", disabled: CT.ocupado, text: "Entrar com Google" })),
+        h("form", { class: "form-row", id: "form-conta" },
+          criando ? h("input", { type: "text", id: "inp-conta-nome", placeholder: "Seu nome", maxlength: 40, autocomplete: "name", "aria-label": "Seu nome" }) : null,
+          h("input", { type: "email", id: "inp-conta-email", placeholder: "E-mail", autocomplete: "email", autocapitalize: "off", "aria-label": "E-mail" }),
+          h("input", { type: "password", id: "inp-conta-senha", placeholder: criando ? "Crie uma senha (6 ou mais)" : "Senha", autocomplete: criando ? "new-password" : "current-password", "aria-label": "Senha" }),
+          h("button", { type: "submit", class: "btn", disabled: CT.ocupado, text: criando ? "Criar conta" : "Entrar com e-mail" })),
+        h("div", { class: "controls" },
+          h("button", { type: "button", class: "btn small-btn", "data-act": "conta-form", text: criando ? "Já tenho conta" : "Criar conta com e-mail" }),
+          !criando ? h("button", { type: "button", class: "btn small-btn", "data-act": "conta-esqueci", disabled: CT.ocupado, text: "Esqueci a senha" }) : null),
+        CT.msg ? h("p", { class: "small", text: CT.msg }) : null, erro];
+    } else {
+      const quem = h("p", { class: "small", text: "Você entrou como " + (u.nome || u.email) + (u.nome && u.email ? " (" + u.email + ")" : "") + "." });
+      const conv = CT.convite && CT.conviteInfo ? h("div", { class: "card notice" },
+        CT.conviteInfo.erro ? h("p", { text: textoErroConta(CT.conviteInfo.erro) })
+          : h("p", { text: `Você foi convidado para o grupo “${CT.conviteInfo.nomeGrupo}”. Entrando, este celular passa a mostrar as faturas desse grupo.` }),
+        h("div", { class: "controls" },
+          !CT.conviteInfo.erro ? h("button", { type: "button", class: "btn primary", "data-act": "conta-aceitar", disabled: CT.ocupado, text: CT.ocupado ? "Entrando…" : "Entrar no grupo" }) : null,
+          h("button", { type: "button", class: "btn", "data-act": "conta-recusar", text: CT.conviteInfo.erro ? "Fechar" : "Agora não" }))) : null;
+      let conf = null;
+      if (CT.confirmar) {
+        const q = CT.confirmar;
+        const m = q.startsWith("tirar:") ? (CT.membros || []).find((x) => x.uid === q.slice(6)) : null;
+        const txt = q === "parar" ? "Parar de usar o grupo neste celular? Ele volta para os dados que ficam só nele. O grupo e os dados dele continuam na conta."
+          : q === "sair-conta" ? "Sair da conta neste celular?" + (CT.ativo ? " Ele volta para os dados que ficam só nele." : "")
+          : q === "sair-grupo" ? `Sair do grupo “${CT.nomeGrupo}”? Você para de ver os dados dele, e só volta com um convite novo.`
+          : `Tirar ${m ? m.nome || m.email : "essa pessoa"} do grupo? Ela para de ver os dados dele.`;
+        conf = h("div", { class: "card notice" }, h("p", { text: txt }),
+          h("div", { class: "controls" },
+            h("button", { type: "button", class: "btn primary", "data-act": "conta-confirmar", text: q === "parar" ? "Parar" : q.startsWith("tirar:") ? "Tirar" : "Sair" }),
+            h("button", { type: "button", class: "btn", "data-act": "conta-cancelar", text: "Cancelar" })));
+      }
+      if (CT.ativo) {
+        const antigos = dadosAntesDaConta();
+        corpo = [quem,
+          h("p", { class: "small", text: `Grupo: ${CT.nomeGrupo || "…"}` + (CT.papel === "dono" ? " · você é o dono" : CT.papel ? " · você é membro" : "") }),
+          h("p", { class: "muted small", text: "Todo mundo do grupo vê e muda as mesmas faturas, regras e planejamento. Cada casa pode ter o seu grupo." }),
+          h("div", { class: "controls" },
+            h("button", { type: "button", class: "btn primary", "data-act": "conta-convidar", disabled: CT.ocupado, text: "Convidar alguém" }),
+            h("button", { type: "button", class: "btn", "data-act": "conta-membros", text: CT.membros ? "Atualizar quem está no grupo" : "Ver quem está no grupo" })),
+          CT.link ? h("div", null,
+            h("p", { class: "muted small", text: "Mande este link só para quem vai entrar no grupo. Ele vale 7 dias; a pessoa cria a conta dela e entra." }),
+            h("input", { type: "text", class: "inp-link", readonly: true, value: CT.link, "aria-label": "Link do convite" }),
+            h("div", { class: "controls" },
+              typeof navigator.share === "function" ? h("button", { type: "button", class: "btn", "data-act": "conta-enviar-convite", text: "Enviar o convite" }) : null,
+              h("button", { type: "button", class: "btn", "data-act": "conta-copiar-convite", text: CT.copiou ? "Link copiado!" : "Copiar o link" }))) : null,
+          CT.membros ? h("ul", { class: "lista-simples" }, CT.membros.map((m) => h("li", null,
+            h("span", null, m.nome || m.email, h("span", { class: "muted small", text: (m.papel === "dono" ? " · dono" : "") + (m.email && m.nome ? " · " + m.email : "") })),
+            CT.papel === "dono" && m.uid !== u.uid ? h("button", { type: "button", class: "btn small-btn", "data-act": "conta-tirar", "data-uid": m.uid, text: "Tirar" }) : null))) : null,
+          antigos && CT.pronto ? h("div", { class: "controls" },
+            h("span", { class: "muted small", text: CT.trazidos !== null ? (CT.trazidos ? `${CT.trazidos} documento${CT.trazidos === 1 ? "" : "s"} trazido${CT.trazidos === 1 ? "" : "s"} para o grupo.` : "O grupo já tinha tudo o que estava neste celular.") : "Este celular tem dados de antes da conta." }),
+            CT.trazidos === null ? h("button", { type: "button", class: "btn small-btn", "data-act": "conta-trazer", disabled: CT.ocupado, text: "Trazer o que faltar para o grupo" }) : null) : null,
+          conf, erro,
+          !CT.confirmar ? h("div", { class: "controls" },
+            h("button", { type: "button", class: "btn small-btn", "data-act": "conta-pedir", "data-q": "parar", text: "Parar de usar o grupo neste celular" }),
+            CT.papel === "membro" ? h("button", { type: "button", class: "btn small-btn", "data-act": "conta-pedir", "data-q": "sair-grupo", text: "Sair do grupo" }) : null,
+            h("button", { type: "button", class: "btn small-btn", "data-act": "conta-pedir", "data-q": "sair-conta", text: "Sair da conta" })) : null];
+      } else {
+        const g = CT.grupos;
+        corpo = [quem, conv,
+          g === null ? h("p", { class: "muted small", text: "Procurando seus grupos…" })
+            : g.length ? h("ul", { class: "lista-simples" }, g.map((x) => h("li", null, h("span", null, x.nome, h("span", { class: "muted small", text: x.papel === "dono" ? " · você é o dono" : " · membro" })),
+              h("button", { type: "button", class: "btn small-btn", "data-act": "conta-usar", "data-gid": x.id, "data-nome": x.nome, text: "Usar neste celular" }))))
+            : h("p", { class: "muted small", text: "Você ainda não está em nenhum grupo. Crie o da sua casa, ou abra o link de convite que alguém te mandou." }),
+          h("form", { class: "form-row", id: "form-grupo" },
+            h("input", { type: "text", id: "inp-grupo", placeholder: "Nome do grupo, ex.: Casa da Victoria e eu", maxlength: 40, "aria-label": "Nome do grupo" }),
+            h("button", { type: "submit", class: "btn primary", disabled: CT.ocupado, text: CT.ocupado ? "Criando…" : "Criar grupo" })),
+          S.faturas.size ? h("label", { class: "toggle small" }, h("input", { type: "checkbox", id: "chk-levar", checked: CT.levar }),
+            `Levar para o grupo o que está neste celular (${S.faturas.size} fatura${S.faturas.size === 1 ? "" : "s"}, pessoas e regras). Nada é apagado daqui.`) : null,
+          conf, erro,
+          !CT.confirmar ? h("div", { class: "controls" }, h("button", { type: "button", class: "btn small-btn", "data-act": "conta-pedir", "data-q": "sair-conta", text: "Sair da conta" })) : null];
+      }
+    }
+    fill(el, h("details", { id: "det-conta", "data-conta": "1", open: CT.abrir || (CT.ativo && u === null) || (CT.convite && u) || CT.confirmar || CT.link ? true : null },
+      h("summary", null, h("span", { class: "s-left", text: "Conta e família" }),
+        h("span", { class: "muted small", text: CT.ativo ? (CT.nomeGrupo || "grupo") : u ? "sem grupo neste celular" : "entrar" })),
+      ...[].concat(corpo)));
   }
 
   // ---------- gráficos ----------
@@ -2448,6 +2777,25 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "backup-baixar") baixarBackup();
     else if (act === "backup-enviar") enviarBackup();
     else if (act === "nuvem-atualizar") buscar();
+    else if (act === "conta-google") acaoConta(() => CT.api.entrarGoogle());
+    else if (act === "conta-form") { CT.form = CT.form === "criar" ? "entrar" : "criar"; CT.erro = ""; CT.msg = ""; desenharConta(); }
+    else if (act === "conta-esqueci") {
+      const email = ($("#inp-conta-email") || {}).value || "";
+      if (!/.+@.+\..+/.test(email.trim())) { CT.erro = ""; CT.msg = "Escreva o seu e-mail no campo acima e toque de novo em “Esqueci a senha”."; desenharConta(); }
+      else acaoConta(async () => { await CT.api.esqueciSenha(email); CT.msg = "Mandei um e-mail para " + email.trim() + " com o link para criar uma senha nova. Olhe também no spam."; });
+    }
+    else if (act === "conta-usar") usarGrupo(b.dataset.gid, b.dataset.nome);
+    else if (act === "conta-aceitar") entrarComConvite();
+    else if (act === "conta-recusar") { lsGravar(K_CONVITE, null); CT.convite = ""; CT.conviteInfo = null; desenharConta(); }
+    else if (act === "conta-convidar") convidar();
+    else if (act === "conta-copiar-convite") copiarConvite();
+    else if (act === "conta-enviar-convite") enviarConvite();
+    else if (act === "conta-membros") verMembros();
+    else if (act === "conta-tirar") { CT.confirmar = "tirar:" + b.dataset.uid; desenharConta(); }
+    else if (act === "conta-trazer") trazerAntigos();
+    else if (act === "conta-pedir") { CT.confirmar = b.dataset.q; desenharConta(); }
+    else if (act === "conta-cancelar") { CT.confirmar = null; desenharConta(); }
+    else if (act === "conta-confirmar") confirmarConta();
     else if (act === "nuvem-copiar") copiarLink();
     else if (act === "nuvem-enviar-link") enviarLink();
     else if (act === "nuvem-sair") { NV.confirmar = "sair"; desenharNuvem(); }
@@ -2468,10 +2816,15 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (e.target && e.target.id === "det-nuvem") NV.abrir = e.target.open;
     else if (e.target && e.target.id === "det-criar") NV.abrirCriar = e.target.open;
   }, true);
+  // abrir "Conta e família" carrega o Firebase (só nessa hora, para o app abrir rápido)
+  document.addEventListener("toggle", (ev) => {
+    if (ev.target && ev.target.id === "det-conta") { CT.abrir = ev.target.open; if (ev.target.open) carregarConta(); }
+  }, true);
   document.addEventListener("change", (ev) => {
     const t = ev.target;
     if (t.id === "sel-fatura") { S.atual = t.value; S.atualEscolhido = true; S.aiMsg = ""; S.abrirDiv = null; S.pulados.clear(); render(); }
     else if (t.id === "chk-lembrar") { S.lembrar = t.checked; }
+    else if (t.id === "chk-levar") { CT.levar = t.checked; }
     else if (t.id === "an-parc") { $("#an-parc-box").classList.toggle("hidden", !t.checked); $("#an-valor-rot").textContent = t.checked ? "Valor de uma parcela (R$)" : "Valor (R$)"; }
     else if (t.id === "an-c-dona") { $("#an-c-nova-wrap").classList.toggle("hidden", t.value !== "__nova"); if (t.value === "__nova") $("#an-c-nova").focus(); }
     else if (t.classList.contains("an-chk-div")) somaAnotar();
@@ -2488,6 +2841,16 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (ev.target.id === "form-chave") { salvarChave($("#inp-chave").value); return; }
     if (ev.target.id === "form-link") { abrirLinkColado($("#inp-link").value); return; }
     if (ev.target.id === "form-criar") { criarCompartilhamento($("#inp-chave-criar").value, false); return; }
+    if (ev.target.id === "form-conta") {
+      const email = $("#inp-conta-email").value, senha = $("#inp-conta-senha").value, nomeC = $("#inp-conta-nome") ? $("#inp-conta-nome").value : "";
+      if (!email.trim() || !senha) { CT.erro = ""; CT.msg = "Preencha o e-mail e a senha."; desenharConta(); return; }
+      acaoConta(async () => {
+        if (CT.form === "criar") { await CT.api.criarContaEmail(nomeC, email, senha); CT.usuario = CT.api.usuario(); }
+        else await CT.api.entrarEmail(email, senha);
+      });
+      return;
+    }
+    if (ev.target.id === "form-grupo") { criarGrupoConta($("#inp-grupo").value); return; }
     if (S.readOnly || !S.db) return;
     if (ev.target.id === "form-regra") {
       const p = $("#inp-padrao").value; const d = $("#sel-dono").value;
@@ -2508,7 +2871,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   render();
   (async () => {
     senhaDaHash();
-    const cfg = lerCfg();
+    conviteDaHash();
+    const conta = CT.ligado ? lerConta() : null;
+    if (conta) { CT.ativo = true; CT.gid = conta.gid; CT.nomeGrupo = String(conta.nome || ""); }
+    const cfg = conta ? null : lerCfg();
     if (cfg) { NV.ativo = true; NV.segredo = cfg.k; NV.token = cfg.t; }
     try {
       if (cfg && sessionStorage.getItem("fatura-a-dois:linkNovo")) {
@@ -2517,7 +2883,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       }
     } catch (_) { /* ignora */ }
     // a fatura compartilhada fica guardada separada dos dados só deste celular
-    const db = criarBanco(cfg ? K_CACHE : K_LOCAL, marcarPendentes);
+    const db = conta ? criarBanco(K_CONTA_DADOS + conta.gid, marcarPendConta) : criarBanco(cfg ? K_CACHE : K_LOCAL, marcarPendentes);
     if (!db) { S.semDb = true; render(); return; }
     S.db = db; S.podeEscrever = true; S.souDono = true; S.sample = null;
     if (NV.ativo && !NV.token) { S.readOnly = true; S.soLeitura = true; }
@@ -2568,7 +2934,54 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       }
     }, () => {});
     if (NV.ativo) iniciarNuvem();
+    if (CT.ativo || CT.convite) carregarConta();
+    if (CT.ativo) {
+      window.addEventListener("online", () => { if (CT.erro === "rede") CT.erro = ""; enviarConta(); });
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") enviarConta(); });
+    }
   })();
+})();
+</script>
+<script>
+// Instalar no celular (Android: o botão instala; iPhone: mostra os passos) e guardar o app para abrir sem internet.
+(function () {
+  var caixa = document.getElementById("inst"), sim = document.getElementById("inst-sim"), nao = document.getElementById("inst-nao"),
+    passos = document.getElementById("inst-passos"), txt = document.getElementById("inst-txt"), botao = document.getElementById("btn-instalar");
+  var K = "fatura-a-dois:instalar";
+  var ler = function () { try { return localStorage.getItem(K); } catch (e) { return null; } };
+  var gravar = function (v) { try { localStorage.setItem(K, v); } catch (e) { /* ignora */ } };
+  var instalado = function () { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; };
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var guardado = null;
+  function mostrarPassos(lista) {
+    passos.innerHTML = ""; lista.forEach(function (p) { var li = document.createElement("li"); li.innerHTML = p; passos.appendChild(li); });
+    passos.classList.remove("hidden"); sim.textContent = "Entendi"; sim.dataset.modo = "ok"; txt.textContent = "Leva poucos segundos:";
+  }
+  function abrir() {
+    if (instalado()) return;
+    if (guardado) { passos.classList.add("hidden"); sim.textContent = "Instalar"; sim.dataset.modo = "instalar";
+      txt.textContent = "Fica na tela inicial como um app, abre em tela cheia e funciona mesmo sem internet. É de graça e não precisa da loja."; }
+    else if (ios) mostrarPassos(["No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).", "Role e toque em <b>Adicionar à Tela de Início</b>.", "Toque em <b>Adicionar</b>."]);
+    else mostrarPassos(["Abra o menu do navegador (os três pontinhos).", "Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.", "Confirme em <b>Instalar</b>."]);
+    caixa.classList.remove("hidden");
+  }
+  function fechar(v) { caixa.classList.add("hidden"); if (v) gravar(v); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); guardado = e; if (!ler() && !instalado()) abrir(); });
+  window.addEventListener("appinstalled", function () { guardado = null; fechar("instalado"); botao.parentNode.classList.add("hidden"); });
+  sim.addEventListener("click", function () {
+    if (sim.dataset.modo === "instalar" && guardado) {
+      guardado.prompt();
+      guardado.userChoice.then(function (r) { fechar(r && r.outcome === "accepted" ? "instalado" : "dispensado"); }, function () { fechar("dispensado"); });
+      guardado = null;
+    } else fechar("dispensado");
+  });
+  nao.addEventListener("click", function () { fechar("dispensado"); });
+  botao.addEventListener("click", abrir);
+  if (instalado()) botao.parentNode.classList.add("hidden");
+  else if (!ler() && ios) setTimeout(function () { if (caixa.classList.contains("hidden") && !ler()) abrir(); }, 2500);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () { /* sem problema: o app funciona sem */ });
 })();
 </script>
 </body>

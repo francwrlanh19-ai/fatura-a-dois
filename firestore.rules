@@ -1,0 +1,70 @@
+rules_version = '2';
+// Regras do Firestore do Fatura a dois. Copie este arquivo inteiro em Firestore Database → Regras → Publicar.
+// Cada grupo (uma casa) só é visto por quem é membro dele. Para entrar, a pessoa precisa de um convite válido.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function caminhoMembro(gid) { return /databases/$(database)/documents/grupos/$(gid)/membros/$(request.auth.uid); }
+    function membro(gid) { return logado() && exists(caminhoMembro(gid)); }
+    function dono(gid) { return membro(gid) && get(caminhoMembro(gid)).data.papel == 'dono'; }
+    function textoCurto(x) { return x is string && x.size() <= 80; }
+
+    // Lista de grupos de cada pessoa: só ela vê e muda.
+    match /usuarios/{uid} {
+      allow read, write: if logado() && request.auth.uid == uid;
+    }
+
+    match /grupos/{gid} {
+      allow create: if logado()
+        && request.resource.data.keys().hasOnly(['nome', 'criadoPor', 'criadoEm'])
+        && request.resource.data.criadoPor == request.auth.uid
+        && textoCurto(request.resource.data.nome);
+      allow get: if membro(gid);
+      allow update: if dono(gid)
+        && request.resource.data.keys().hasOnly(['nome', 'criadoPor', 'criadoEm'])
+        && request.resource.data.criadoPor == resource.data.criadoPor
+        && textoCurto(request.resource.data.nome);
+      allow list, delete: if false;
+
+      match /membros/{uid} {
+        allow read: if membro(gid);
+        // Entrar como dono só no grupo que a própria pessoa criou; como membro, só com convite deste grupo que não venceu.
+        allow create: if logado() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['nome', 'email', 'papel', 'convite', 'entrouEm'])
+          && textoCurto(request.resource.data.nome) && textoCurto(request.resource.data.email)
+          && (
+            (request.resource.data.papel == 'dono'
+              && get(/databases/$(database)/documents/grupos/$(gid)).data.criadoPor == uid)
+            || (request.resource.data.papel == 'membro'
+              && request.resource.data.convite is string
+              && get(/databases/$(database)/documents/convites/$(request.resource.data.convite)).data.gid == gid
+              && get(/databases/$(database)/documents/convites/$(request.resource.data.convite)).data.expiraEm > request.time)
+          );
+        // Cada um só muda o próprio nome e e-mail, nunca o papel.
+        allow update: if logado() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'email'])
+          && textoCurto(request.resource.data.nome) && textoCurto(request.resource.data.email);
+        // Sair do grupo, ou o dono tirar alguém.
+        allow delete: if logado() && (request.auth.uid == uid || dono(gid));
+      }
+
+      // Dados da casa: faturas, regras, pessoas e cartões, e o planner (orçamento, metas, contas a pagar).
+      match /{colecao}/{docId} {
+        allow read, write: if colecao in ['faturas', 'regras', 'config', 'orcamento', 'metas', 'contas'] && membro(gid);
+      }
+    }
+
+    // Convites: quem tem o código lê um convite (não dá para listar todos). Só membro cria, e só para o próprio grupo.
+    match /convites/{codigo} {
+      allow get: if logado();
+      allow list: if false;
+      allow create: if codigo.size() >= 16
+        && request.resource.data.keys().hasOnly(['gid', 'nomeGrupo', 'criadoPor', 'criadoEm', 'expiraEm'])
+        && request.resource.data.criadoPor == request.auth.uid
+        && membro(request.resource.data.gid)
+        && request.resource.data.expiraEm is timestamp
+        && request.resource.data.expiraEm < request.time + duration.value(31, 'd');
+      allow delete: if logado() && resource.data.criadoPor == request.auth.uid;
+    }
+  }
+}

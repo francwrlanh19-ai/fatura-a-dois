@@ -1,0 +1,2 @@
+Firebase JS SDK 13.5.1 (pacote npm "firebase", builds para navegador), Apache-2.0.
+Copiado aqui para o app não depender de outro site para abrir. Só os imports de firebase-app.js foram trocados para o arquivo local.
