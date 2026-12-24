@@ -27,6 +27,7 @@ const auth = {
   sendPasswordResetEmail: async () => {},
 };
 const conectados = new Set();
+let A_GRUPOS = async () => [];
 const fs = { ...fsMod, getFirestore: (a) => { const x = fsMod.getFirestore(a); if (!conectados.has(a.name)) { conectados.add(a.name); fsMod.connectFirestoreEmulator(x, "127.0.0.1", 8089, { mockUserToken: { user_id: a.name, sub: a.name } }); } return x; } };
 const app = { initializeApp: (c) => appMod.getApps().find((x) => x.name === uidAtual) || appMod.initializeApp(c, uidAtual) };
 
@@ -57,7 +58,7 @@ function abrir(storage, comConfig) {
 }
 const K_LOCAL = "fatura-a-dois:v1";
 const inicial = { [K_LOCAL]: JSON.stringify(backup.dados) };
-const textoDe = (d, sel) => (d.querySelector(sel) || { textContent: "" }).textContent;
+const textoDe = (d, sel) => (d.querySelector(sel) || { textContent: "" }).textContent.replace(/\u00a0/g, " ");
 const clicar = (d, w, sel) => { const el = d.querySelector(sel); if (!el) throw new Error("sem " + sel); el.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); };
 const enviar = (d, w, sel) => d.querySelector(sel).dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
 
@@ -95,6 +96,7 @@ p.w.close();
 
 // 3) recarregado no modo conta: mostra os dados e salva mudanças no Firebase
 p = abrir(depois, true);
+A_GRUPOS = async () => { const d = (await fsMod.getDoc(fsMod.doc(fsMod.getFirestore(appMod.getApp("pessoa1")), "usuarios", "pessoa1"))).data(); return (d.grupos || []).map((id) => ({ id })); };
 await ate(() => p.d.querySelectorAll("#sel-fatura option").length > 0 && !textoDe(p.d, "#nuvem-status").includes("Carregando"));
 ok(p.d.querySelectorAll("#sel-fatura option").length === 1, "modo conta: a fatura aparece");
 await ate(() => textoDe(p.d, "#conta").includes("Grupo: Casa de Teste"));
@@ -111,6 +113,46 @@ ok(Object.keys(JSON.parse(p.snap()["fatura-a-dois:conta:pendentes:" + conta.gid]
 await fsMod.setDoc(fsMod.doc(dbTeste, "grupos", conta.gid, "regras", "outro-cel"), { padrao: "loja do outro", dono: pid });
 await ate(() => textoDe(p.d, "#ajustes").includes("loja do outro"), 4000);
 ok(textoDe(p.d, "#ajustes").includes("loja do outro"), "regra criada em outro celular aparece aqui");
+// planejamento do mês
+clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
+await ate(() => p.d.querySelector("#form-pl"), 10000);
+ok(!!p.d.querySelector("#form-pl") && textoDe(p.d, "#mes").includes("Entrou"), "aba Mês abre com o resumo");
+async function lancar(tipo, campos) {
+  clicar(p.d, p.w, `[data-act="pl-tipo"][data-t="${tipo}"]`);
+  await ate(() => p.d.querySelector(`[data-act="pl-tipo"][data-t="${tipo}"][aria-pressed="true"]`));
+  for (const [id, v] of Object.entries(campos)) { const el = p.d.querySelector("#" + id); el.value = v; }
+  enviar(p.d, p.w, "#form-pl");
+  await espera(700);
+}
+await lancar("entrada", { "pl-nome": "Salário", "pl-valor": "3.000,00", "pl-onde": "meu" });
+await lancar("gasto", { "pl-nome": "Feira", "pl-valor": "250", "pl-cat": "Mercado", "pl-onde": "casa" });
+await lancar("conta", { "pl-nome": "Internet", "pl-valor": "100", "pl-cat": "Contas da casa", "pl-dia": "5", "pl-onde": "casa" });
+await lancar("meta", { "pl-nome": "Viagem", "pl-valor": "5000", "pl-onde": "meu" });
+await lancar("limite", { "pl-valor": "200", "pl-cat": "Mercado", "pl-onde": "meu" });
+const tiles = () => [...p.d.querySelectorAll(".pl-tile .v")].map((x) => x.textContent.replace(/\s/g, " "));
+await ate(() => tiles()[0] && tiles()[0].includes("3.000,00"));
+ok(tiles()[0].includes("3.000,00") && tiles()[1].includes("250,00"), "entrou 3.000 e saiu 250 (" + tiles().join(" | ") + ")");
+ok(textoDe(p.d, "#mes").includes("Ainda falta pagar R$ 100,00 em 1 conta"), "conta de 100 aparece a pagar");
+clicar(p.d, p.w, '[data-act="pl-pagar"]'); await espera(800);
+ok(tiles()[1].includes("350,00"), "pagar a conta soma no que saiu (" + tiles()[1] + ")");
+ok(textoDe(p.d, "#mes").includes("R$ 250,00 de R$ 200,00"), "limite do mercado estourado aparece");
+clicar(p.d, p.w, '[data-act="pl-filtro"][data-f="meu"]'); await espera(300);
+ok(tiles()[1].includes("0,00") && tiles()[0].includes("3.000,00"), "filtro Só meu mostra só o que é seu");
+clicar(p.d, p.w, '[data-act="pl-filtro"][data-f="tudo"]'); await espera(300);
+const dbT = fsMod.getFirestore(appMod.getApp("pessoa1"));
+const priv = (await fsMod.getDoc(fsMod.doc(dbT, "usuarios", "pessoa1"))).data().privado;
+ok(priv && priv !== conta.gid, "espaço “Só meu” é outro grupo");
+const metasPriv = await fsMod.getDocs(fsMod.collection(dbT, "grupos", priv, "metas"));
+const contasCasa = await fsMod.getDocs(fsMod.collection(dbT, "grupos", conta.gid, "contas"));
+ok(metasPriv.size === 1 && contasCasa.size === 1, "meta ficou no Só meu e a conta ficou na casa");
+ok(!(await A_GRUPOS()).some((g) => g.id === priv), "o espaço privado não aparece na lista de grupos");
+const selEu = p.d.querySelector("#pl-eu"); selEu.value = selEu.options[1].value; selEu.dispatchEvent(new p.w.Event("change", { bubbles: true }));
+await espera(800);
+ok(textoDe(p.d, "#mes").includes("Sua parte nos cartões"), "a parte do cartão entra sozinha no orçamento (" + tiles()[1] + ")");
+const cfgEu = (await fsMod.getDoc(fsMod.doc(dbT, "grupos", priv, "config", "eu"))).data();
+ok(cfgEu && cfgEu.porGrupo && cfgEu.porGrupo[conta.gid] === selEu.value, "quem é você na fatura fica salvo no Só meu");
+clicar(p.d, p.w, '[data-act="aba"][data-aba="separar"]'); await espera(300);
+
 // convite
 clicar(p.d, p.w, '[data-act="conta-convidar"]');
 await ate(() => p.d.querySelector("#conta .inp-link"));
@@ -136,6 +178,10 @@ await ate(() => p.d.querySelectorAll("#sel-fatura option").length > 0);
 ok(p.d.querySelectorAll("#sel-fatura option").length === 1, "a pessoa convidada vê a fatura do grupo");
 await ate(() => textoDe(p.d, "#conta").includes("você é membro"));
 ok(textoDe(p.d, "#conta").includes("você é membro"), "aparece como membro");
+clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
+await ate(() => p.d.querySelector(".pl-tile .v"), 10000);
+const t2 = textoDe(p.d, "#mes");
+ok(t2.includes("Internet") && t2.includes("Feira") && !t2.includes("Salário") && !t2.includes("Viagem"), "a pessoa convidada vê o que é da casa e não vê o “Só meu” da outra");
 p.w.close();
 ok(erros.length === 0, "sem erros no console" + (erros.length ? ": " + erros.slice(0, 3).join(" | ") : ""));
 console.log(falhas ? `${falhas} FALHA(S)` : "TUDO CERTO");

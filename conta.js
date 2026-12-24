@@ -50,7 +50,8 @@ export function criarConta(fb, config) {
       return tentar(async () => {
         const u = auth.currentUser; if (!u) return [];
         const d = await F.getDoc(F.doc(db, "usuarios", u.uid));
-        const ids = (d.exists() && Array.isArray(d.data().grupos)) ? d.data().grupos.filter((x) => typeof x === "string") : [];
+        const privado = d.exists() ? d.data().privado : null;
+        const ids = (d.exists() && Array.isArray(d.data().grupos)) ? d.data().grupos.filter((x) => typeof x === "string" && x !== privado) : [];
         const lista = [];
         for (const gid of ids) {
           try {
@@ -69,6 +70,23 @@ export function criarConta(fb, config) {
         await F.setDoc(g, { nome: String(nome || "Minha casa").trim().slice(0, 40) || "Minha casa", criadoPor: u.uid, criadoEm: F.serverTimestamp() });
         await F.setDoc(F.doc(db, "grupos", g.id, "membros", u.uid), { nome: (u.displayName || u.email || "").slice(0, 40), email: u.email || "", papel: "dono", entrouEm: F.serverTimestamp() });
         await F.setDoc(F.doc(db, "usuarios", u.uid), { grupos: F.arrayUnion(g.id) }, { merge: true });
+        return g.id;
+      });
+    },
+    // Espaço só da pessoa: um grupo em que só ela está, guardado em usuarios/{uid}.privado (não aparece na lista de grupos).
+    async espacoPrivado() {
+      return tentar(async () => {
+        const u = auth.currentUser; if (!u) throw { code: "deslogado" };
+        const ru = F.doc(db, "usuarios", u.uid);
+        const d = await F.getDoc(ru);
+        const atual = d.exists() ? d.data().privado : null;
+        if (typeof atual === "string" && atual) {
+          try { const m = await F.getDoc(F.doc(db, "grupos", atual, "membros", u.uid)); if (m.exists()) return atual; } catch (_) { /* cria outro */ }
+        }
+        const g = F.doc(F.collection(db, "grupos"));
+        await F.setDoc(g, { nome: "Só eu", criadoPor: u.uid, criadoEm: F.serverTimestamp() });
+        await F.setDoc(F.doc(db, "grupos", g.id, "membros", u.uid), { nome: (u.displayName || u.email || "").slice(0, 40), email: u.email || "", papel: "dono", entrouEm: F.serverTimestamp() });
+        await F.setDoc(ru, { privado: g.id }, { merge: true });
         return g.id;
       });
     },

@@ -1,4 +1,4 @@
-# Fatura a dois
+# Wealth (Fatura a dois)
 
 App de celular para dividir a fatura do cartão Nubank entre as pessoas que usam o cartão.
 
@@ -27,3 +27,7 @@ Abra o site no Chrome (Android) e toque em **Instalar** no aviso, ou em **Instal
 ## Conta e família (Firebase)
 
 Quando o projeto do Firebase estiver ligado, aparece **Conta e família**: cada pessoa entra com a conta Google dela, cada casa tem o seu grupo, e só quem foi convidado vê os dados do grupo. O convite é um link que vale 7 dias.
+
+## Mês
+
+A aba **Mês** mostra quanto entrou, quanto saiu e quanto sobrou, os gastos por tipo, as contas do mês e as metas. Cada item é “Só meu” (só você vê) ou “Da casa” (todo mundo do grupo vê). A sua parte na fatura do cartão entra sozinha.

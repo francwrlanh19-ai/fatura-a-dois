@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Fatura a dois",
-  "description": "Divide a fatura do cartão e organiza as finanças da casa.",
-  "short_name": "Fatura",
+  "name": "Wealth",
+  "description": "Seu mês, suas metas e a fatura do cartão dividida com a família.",
+  "short_name": "Wealth",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
