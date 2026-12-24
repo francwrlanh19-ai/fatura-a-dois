@@ -2136,6 +2136,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       case "muitas": return "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.";
       case "dominio": return "O Firebase ainda não aceita entrar por este endereço. No console do Firebase, em Authentication → Configurações → Domínios autorizados, adicione francwrlanh19-ai.github.io.";
       case "desligado": return "O login com Google está desligado no Firebase. Ligue em Authentication → Método de login → Google.";
+      case "regras": return "O Firebase não deixou criar o grupo. Confira se as regras do app foram publicadas no console do Firebase, em Firestore Database → Regras.";
       case "convite": return "Esse convite não existe mais. Peça um link novo para quem te convidou.";
       case "vencido": return "Esse convite venceu (eles valem 7 dias). Peça um link novo para quem te convidou.";
       case "carregar": return "Não consegui abrir a parte de contas agora. Confira a internet e recarregue a página.";
@@ -2241,7 +2242,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         CT.msg = n + " documentos levados.";
       }
       indo = true; usarGrupo(gid, String(nome || "").trim() || "Minha casa");
-    } catch (e) { CT.erro = e.code; }
+    } catch (e) { CT.erro = e.code === "permissao" ? "regras" : e.code; }
     finally { if (!indo) { CT.ocupado = false; desenharConta(); } }
   }
   async function trazerAntigos() {
