@@ -1,6 +1,6 @@
 # Wealth (antes Fatura a dois): como manter e publicar
 
-- Cores: fundo preto com amarelo (#F5C518), sempre escuro, sem verde (pedido dele em 24/12). O app aparece como **Wealth** (nome, título, manifest, ícone de moeda dourada em `wealth-192.png`, `wealth-512.png`, `wealth-180.png`; os `icon-*.png` antigos ficam com a moeda também). O repositório, o endereço e as chaves do navegador (`fatura-a-dois:*`) continuam com o nome antigo: não trocar, senão quem já usa perde os dados.
+- Cores: fundo preto com dourado (#F5C518), sempre escuro, sem verde na interface; só o saldo do mês fica verde (sobra) ou vermelho (falta). Toque de pixel: fonte Pixelify Sans em títulos e números, ícone de moeda pixelada (`moeda-*.png`, gerado por `ferramentas/moeda-pixel.py`; para trocar o ícone de quem já instalou, use nome de arquivo novo). O app aparece como **Wealth** (nome, título, manifest, ícone de moeda dourada em `wealth-192.png`, `wealth-512.png`, `wealth-180.png`; os `icon-*.png` antigos ficam com a moeda também). O repositório, o endereço e as chaves do navegador (`fatura-a-dois:*`) continuam com o nome antigo: não trocar, senão quem já usa perde os dados.
 
 - App estático: `index.html` (HTML, CSS e JS num arquivo só), `manifest.webmanifest` e ícones. Publicado pelo GitHub Pages a partir da branch `main`, na raiz. Publicar = commit + push na `main`; o Pages atualiza sozinho em cerca de 1 minuto.
 - O app tem dois modos:

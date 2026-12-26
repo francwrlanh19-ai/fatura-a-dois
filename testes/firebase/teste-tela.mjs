@@ -127,8 +127,12 @@ ok(textoDe(p.d, "#ajustes").includes("loja do outro"), "regra criada em outro ce
 // orçamento do mês (como o Minhas contas)
 clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
 await ate(() => !p.d.querySelector("#mc-fab").classList.contains("hidden"), 10000);
-ok(!p.d.querySelector("#mc-fab").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Total de despesas"), "Mês abre como o Minhas contas, com “+ Nova conta”");
-const vals = () => [...p.d.querySelectorAll(".mc-tile .val")].map((x) => x.textContent.replace(/\s/g, " "));
+ok(!p.d.querySelector("#mc-fab").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Saldo do mês") && textoDe(p.d, "#mes").includes("Falta pagar"), "Mês abre com o saldo grande e “+ Nova conta”");
+const tx = (sel) => (p.d.querySelector(sel) || { textContent: "" }).textContent.replace(/\s/g, " ");
+const saiu = () => [...p.d.querySelectorAll(".mc-linha .v")][1].textContent.replace(/\s/g, " ");
+const entrou = () => [...p.d.querySelectorAll(".mc-linha .v")][0].textContent.replace(/\s/g, " ");
+const falta = () => p.d.querySelectorAll(".mc-tile .val")[0].textContent.replace(/\s/g, " ");
+const saldo = () => tx(".mc-saldo");
 async function novaConta(campos, extra) {
   clicar(p.d, p.w, "#mc-fab"); await ate(() => p.d.querySelector("#form-mc"));
   if (extra) await extra();
@@ -147,15 +151,15 @@ ok(!textoDe(p.d, "#mes").includes("Luz do Minhas contas"), "apagar uma conta pel
 await novaConta({ "mc-desc": "Internet", "mc-valor": "100,00" }, async () => { clicar(p.d, p.w, '[data-act="mc-onde"][data-onde="casa"]'); await espera(100); });
 await novaConta({ "mc-desc": "Feira", "mc-valor": "250" });
 await novaConta({ "mc-desc": "Aluguel", "mc-valor": "1.200,00", "mc-dia": "5" }, async () => { const f = p.d.querySelector("#mc-fixa"); f.checked = true; f.dispatchEvent(new p.w.Event("change", { bubbles: true })); await ate(() => p.d.querySelector("#mc-dia")); });
-await ate(() => vals()[0] && vals()[0].includes("1.550,00"));
-ok(vals()[0].includes("1.550,00") && vals()[1].includes("1.550,00"), "três contas: total e falta pagar 1.550 (" + vals().join(" | ") + ")");
+await ate(() => p.d.querySelector(".mc-linha .v") && saiu().includes("1.550,00"));
+ok(saiu().includes("1.550,00") && falta().includes("1.550,00"), "três contas: saiu e falta pagar 1.550 (" + saiu() + " | " + falta() + ")");
 ok(textoDe(p.d, "#mes").includes("todo mês"), "a conta que repete aparece com “todo mês”");
 clicar(p.d, p.w, '[data-act="pl-renda"]'); await ate(() => p.d.querySelector(".form-renda"));
 p.d.querySelector(".form-renda .inp-renda").value = "3.000,00"; enviar(p.d, p.w, ".form-renda"); await espera(800);
-ok(vals()[3].includes("3.000,00") && vals()[4].includes("1.450,00"), "renda 3.000 e sobra 1.450 (" + vals()[3] + " | " + vals()[4] + ")");
+ok(entrou().includes("3.000,00") && saldo().includes("1.450") && p.d.querySelector(".mc-saldo").classList.contains("pos"), "renda 3.000 e saldo 1.450 em verde (" + entrou() + " | " + saldo() + ")");
 const chkFeira = [...p.d.querySelectorAll(".mc-conta")].find((x) => x.textContent.includes("Feira")).querySelector(".mc-chk");
 clicar(p.d, p.w, '.mc-chk[data-k="' + chkFeira.dataset.k + '"]'); await espera(800);
-ok(vals()[1].includes("1.300,00") && textoDe(p.d, "#mes").includes("Pagas"), "marcar a feira como paga tira da falta pagar (" + vals()[1] + ")");
+ok(falta().includes("1.300,00") && textoDe(p.d, "#mes").includes("Pagas"), "marcar a feira como paga tira da falta pagar (" + falta() + ")");
 const formMeta = p.d.querySelector(".form-nova-meta"); formMeta.querySelector(".inp-meta-nome").value = "Viagem"; formMeta.querySelector(".inp-meta-alvo").value = "5000";
 enviar(p.d, p.w, ".form-nova-meta"); await espera(800);
 ok(textoDe(p.d, "#mes").includes("Viagem"), "meta criada");
