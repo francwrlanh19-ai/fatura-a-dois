@@ -1,7 +1,7 @@
 // Service worker: guarda o app no celular para abrir mesmo sem internet e deixa instalar na tela inicial.
 // Sempre tenta a internet primeiro (assim a versão nova chega sozinha) e usa a cópia guardada quando está sem sinal.
 // Só cuida dos arquivos do próprio app: GitHub, Firebase e Google passam direto.
-const CACHE = "fatura-a-dois-v10";
+const CACHE = "fatura-a-dois-v11";
 const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest?v=3", "./moeda-192.png", "./moeda-512.png", "./moeda-180.png", "./firebase-config.js?v=3"];
 
 self.addEventListener("install", (e) => {

@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wealth</title>
 <meta name="apple-mobile-web-app-title" content="Wealth">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="moeda-192.png">
 <link rel="apple-touch-icon" href="moeda-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&family=Jersey+15&display=swap" rel="stylesheet">
 <style>
 /* Layout: uma coluna; resumo por pessoa no topo, "sem dono" logo abaixo como a tarefa do dia. */
 :root {
@@ -35,6 +38,7 @@
   --font-d: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-b: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-px: "Pixelify Sans", "Bricolage Grotesque", ui-monospace, monospace;
+  --font-num: "Jersey 15", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --pos: #4ADE80; --neg: #FF6B5E; --gold-2: #FFB020; --gold-3: #FFE27A;
   color-scheme: dark;
 }
@@ -290,10 +294,10 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 .mc-hero { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 12px 14px; border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 0%, rgba(245, 197, 24, .28), rgba(245, 197, 24, .06) 55%, transparent 80%), var(--surface); border: 1px solid #3A3112; }
 .mc-hero-lbl { font-size: 14px; color: var(--muted); }
-.mc-saldo { display: inline-flex; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-b); font-weight: 800; }
-.mc-saldo-rs { font-size: 22px; margin-top: 10px; }
-.mc-saldo-val { font-size: 60px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.mc-saldo-cent { font-size: 24px; margin-top: 8px; }
+.mc-saldo { display: inline-flex; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-num); font-weight: 400; }
+.mc-saldo-rs { font-size: 28px; margin-top: 12px; }
+.mc-saldo-val { font-size: 80px; line-height: .9; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.mc-saldo-cent { font-size: 32px; margin-top: 8px; letter-spacing: 0.03em; }
 .mc-saldo.pos { color: var(--pos); } .mc-saldo.neg { color: var(--neg); }
 .mc-hero-sub { font-size: 13px; color: var(--muted); }
 .mc-hero .mc-mesnav { width: min(280px, 100%); border-radius: 99px; background: rgba(245, 197, 24, .12); border-color: #4A3C10; margin-top: 4px; }
@@ -303,10 +307,11 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 button.mc-linha { cursor: pointer; }
 .mc-ic { width: 32px; height: 32px; display: grid; place-items: center; background: #1E1A0E; border: 2px solid #3A3112; font-weight: 800; image-rendering: pixelated; }
 .mc-ic.ent { color: var(--pos); } .mc-ic.sai { color: var(--gold-3); }
-.mc-linha .v { font-family: var(--font-b); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
+.mc-linha .v { font-family: var(--font-num); font-weight: 400; font-size: 25px; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
 .mc-linha .v.ent { color: var(--pos); }
-.mc-tile .val, .mc-val { font-family: var(--font-b); font-weight: 800; font-variant-numeric: tabular-nums; }
-.mc-tile .val { font-size: 20px; }
+.mc-tile .val, .mc-val { font-family: var(--font-num); font-weight: 400; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.mc-tile .val { font-size: 26px; line-height: 1.1; }
+.mc-val { font-size: 1.3em; line-height: 1.1; }
 .btn.primary, .mc-fab { box-shadow: 0 3px 0 #9C7A00; }
 .mc-fab { border-radius: 12px; font-family: var(--font-px); letter-spacing: .02em; }
 .mc-chk { border-radius: 8px; }
@@ -451,6 +456,28 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 .tip span { opacity: .85; }
 @media (max-width: 560px) { h1 { font-size: 23px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* celular: áreas seguras (entalhe, Dynamic Island do iPhone 16, barra de status do Android, barra de início) */
+:root { --topo: env(safe-area-inset-top, 0px); --base: env(safe-area-inset-bottom, 0px); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
+body .wrap { padding-top: calc(20px + var(--topo)); }
+@media (max-width: 560px) { body .wrap { padding-top: calc(14px + var(--topo)); } }
+html.celular body .wrap { padding-top: calc(14px + var(--topo)); }
+html body[data-view="mes"] .wrap { padding-top: calc(12px + var(--topo)); }
+.boas-vindas { padding: calc(24px + var(--topo)) 24px calc(24px + var(--base)); overflow-y: auto; }
+/* folha de nova conta: começa abaixo da barra de status, título fixo, campos rolam, botão sempre à vista */
+.mc-fundo { padding-top: calc(var(--topo) + 28px); overscroll-behavior: contain; }
+.mc-folha { display: flex; flex-direction: column; gap: 0; padding: 0; max-height: 100%; overflow: hidden; }
+.mc-folha-cab { flex: none; padding: 18px 16px 12px; border-bottom: 1px solid var(--line); position: relative; align-items: center; }
+.mc-folha-cab::before { content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 40px; height: 4px; border-radius: 99px; background: var(--line); }
+.mc-folha-cab h2 { margin: 0; font-family: var(--font-px); }
+.mc-folha-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: grid; gap: 14px; align-content: start; padding: 16px; }
+.mc-folha .mc-acoes { flex: none; padding: 12px 16px calc(12px + var(--base)); border-top: 1px solid var(--line); background: var(--bg); }
+.mc-folha textarea { min-height: 76px; resize: vertical; }
+.mc-campo input, .mc-campo select { min-width: 0; min-height: 46px; }
+.mc-campo input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; }
+.mc-campo input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+@media (max-width: 360px) { .mc-dupla { grid-template-columns: 1fr; } }
 </style>
 <script>
   // Celular com "Site para computador" ligado: a página abre com ~980 px e tudo fica minúsculo.
@@ -2705,9 +2732,11 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (!e) { fundo.classList.add("hidden"); fill(fundo); document.body.style.overflow = ""; return; }
     const cats = [...new Set([...CATS_PL, ...(e.cat ? [e.cat] : [])])];
     const editando = !!e.id;
+    const corpoAntes = fundo.querySelector(".mc-folha-corpo"), rolagem = corpoAntes ? corpoAntes.scrollTop : 0;
     fill(fundo, h("form", { class: "mc-folha", id: "form-mc", role: "dialog", "aria-modal": "true", "aria-labelledby": "mc-tit", novalidate: true },
-      h("div", { class: "mc-grupo-tit" }, h("h2", { id: "mc-tit", text: editando ? "Editar conta" : "Nova conta" }),
+      h("div", { class: "mc-grupo-tit mc-folha-cab" }, h("h2", { id: "mc-tit", text: editando ? "Editar conta" : "Nova conta" }),
         h("button", { type: "button", class: "btn small-btn", "data-act": "mc-fechar", text: "Cancelar" })),
+      h("div", { class: "mc-folha-corpo" },
       h("label", { class: "mc-campo" }, h("span", { text: "O que é" }), h("input", { type: "text", id: "mc-desc", value: e.desc, placeholder: "Ex.: Conta de luz", autocomplete: "off", maxlength: 120 })),
       h("div", { class: "mc-dupla" },
         h("label", { class: "mc-campo" }, h("span", { text: "Valor (R$)" }), h("input", { type: "text", id: "mc-valor", inputmode: "decimal", value: campoValor(e.valor), placeholder: "0,00", autocomplete: "off" })),
@@ -2723,12 +2752,13 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           h("button", { type: "button", "data-act": "mc-onde", "data-onde": v, "aria-pressed": String(e.onde === v), text: t })))) : null,
       !editando ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-fixa", checked: e.fixa }), "Repete todo mês") : null,
       !e.fixa ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-pago", checked: e.pago }), "Já está paga") : null,
-      !e.fixa ? h("label", { class: "mc-campo" }, h("span", { text: "Observações (opcional)" }), h("textarea", { id: "mc-obs", maxlength: 300 }, e.obs || "")) : null,
-      h("p", { class: "small txt-erro hidden", id: "mc-erro" }),
+      !e.fixa ? h("label", { class: "mc-campo" }, h("span", { text: "Observações (opcional)" }), h("textarea", { id: "mc-obs", maxlength: 300, rows: 3 }, e.obs || "")) : null,
+      h("p", { class: "small txt-erro hidden", id: "mc-erro" })),
       h("div", { class: "mc-acoes" },
         h("button", { type: "submit", class: "btn primary", text: editando ? "Salvar" : "Adicionar conta" }),
         editando ? h("button", { type: "button", class: "btn perigo", "data-act": "mc-apagar", text: PL.apagando ? "Toque de novo para apagar" : "Apagar" }) : null)));
     fundo.classList.remove("hidden"); document.body.style.overflow = "hidden";
+    const corpo = fundo.querySelector(".mc-folha-corpo"); if (corpo && rolagem) corpo.scrollTop = rolagem;
   }
   function lerFolhaPL() {
     const e = PL.edit; if (!e) return;
