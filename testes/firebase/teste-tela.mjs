@@ -90,6 +90,11 @@ clicar(p.d, p.w, '[data-act="conta-google"]');
 await ate(() => p.d.querySelector("#form-grupo button") && !p.d.querySelector("#form-grupo button").disabled && textoDe(p.d, "#conta").includes("Pessoa Um"));
 ok(textoDe(p.d, "#conta").includes("Você entrou como Pessoa Um"), "entrou com Google");
 ok(p.d.querySelector("#chk-levar") && p.d.querySelector("#chk-levar").checked, "oferece levar os dados do celular (marcado)");
+clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
+await ate(() => p.d.querySelector('[data-act="pl-salvar-conta"]'), 10000);
+ok(textoDe(p.d, "#mes").includes("ainda está só neste celular"), "sem grupo, o Mês avisa que a divisão do cartão está só no celular e oferece salvar na conta");
+ok(textoDe(p.d, "#mes").includes("Saldo do mês") && p.d.querySelectorAll(".mc-sub .tab").length === 4, "Mês com saldo e as quatro abas");
+clicar(p.d, p.w, '.mc-sub [data-aba="separar"]'); await ate(() => p.d.querySelector("#inp-grupo"));
 p.d.querySelector("#inp-grupo").value = "Casa de Teste";
 enviar(p.d, p.w, "#form-grupo");
 await ate(() => p.recarregou(), 10000);
@@ -134,7 +139,8 @@ const entrou = () => [...p.d.querySelectorAll(".mc-linha .v")][0].textContent.re
 const falta = () => p.d.querySelectorAll(".mc-tile .val")[0].textContent.replace(/\s/g, " ");
 const saldo = () => tx(".mc-saldo");
 async function novaConta(campos, extra) {
-  clicar(p.d, p.w, "#mc-fab"); await ate(() => p.d.querySelector("#form-mc"));
+  clicar(p.d, p.w, "#mc-fab"); await ate(() => !p.d.querySelector("#mc-menu").classList.contains("hidden"));
+  clicar(p.d, p.w, '[data-act="pl-nova-mao"]'); await ate(() => p.d.querySelector("#form-mc"));
   if (extra) await extra();
   for (const [id, v] of Object.entries(campos)) p.d.querySelector("#" + id).value = v;
   enviar(p.d, p.w, "#form-mc"); await espera(700);

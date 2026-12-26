@@ -216,7 +216,7 @@ html.celular {
 .mc-mesnav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
 .mc-mesnav button { border: 0; background: transparent; color: var(--ink); font: 700 24px/1 var(--font-b); height: 46px; border-radius: 10px; cursor: pointer; }
 .mc-mesnav .mc-mes { text-align: center; font: 700 19px/1.2 var(--font-d); }
-.mc-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.mc-sub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .mc-sub .tab { padding: 12px 6px; }
 .mc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mc-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; align-content: start; text-align: left; font: inherit; color: inherit; }
@@ -260,6 +260,13 @@ button.mc-tile { cursor: pointer; }
 .mc-fab { position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   font: 700 17px/1 var(--font-b); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 99px; padding: 0 22px; height: 58px; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
 body[data-view="mes"] .wrap { padding-bottom: 96px; }
+.mc-menu { position: fixed; z-index: 21; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); width: min(320px, calc(100% - 32px));
+  background: var(--surface); border: 1px solid #4A3C10; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.6); display: grid; overflow: hidden; }
+.mc-menu button { display: grid; gap: 2px; text-align: left; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; padding: 14px 16px; cursor: pointer; }
+.mc-menu button:first-child { border-top: 0; }
+.mc-menu button span { font-size: 13px; color: var(--muted); }
+.mc-menu button:active { background: rgba(245, 197, 24, .12); }
+.mc-salvar { border: 1px solid var(--accent); background: rgba(245, 197, 24, .08); }
 .mc-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
 .mc-folha { background: var(--bg); width: min(640px, 100%); max-height: 94vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
 .mc-campo { display: grid; gap: 5px; }
@@ -283,10 +290,10 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 .mc-hero { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 12px 14px; border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 0%, rgba(245, 197, 24, .28), rgba(245, 197, 24, .06) 55%, transparent 80%), var(--surface); border: 1px solid #3A3112; }
 .mc-hero-lbl { font-size: 14px; color: var(--muted); }
-.mc-saldo { display: inline-flex; align-items: flex-start; gap: 2px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-px); }
-.mc-saldo-rs { font-size: 20px; margin-top: 8px; }
-.mc-saldo-val { font-size: 46px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-.mc-saldo-cent { font-size: 20px; margin-top: 6px; }
+.mc-saldo { display: inline-flex; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-b); font-weight: 800; }
+.mc-saldo-rs { font-size: 22px; margin-top: 10px; }
+.mc-saldo-val { font-size: 60px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mc-saldo-cent { font-size: 24px; margin-top: 8px; }
 .mc-saldo.pos { color: var(--pos); } .mc-saldo.neg { color: var(--neg); }
 .mc-hero-sub { font-size: 13px; color: var(--muted); }
 .mc-hero .mc-mesnav { width: min(280px, 100%); border-radius: 99px; background: rgba(245, 197, 24, .12); border-color: #4A3C10; margin-top: 4px; }
@@ -296,10 +303,10 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 button.mc-linha { cursor: pointer; }
 .mc-ic { width: 32px; height: 32px; display: grid; place-items: center; background: #1E1A0E; border: 2px solid #3A3112; font-weight: 800; image-rendering: pixelated; }
 .mc-ic.ent { color: var(--pos); } .mc-ic.sai { color: var(--gold-3); }
-.mc-linha .v { font-family: var(--font-px); font-size: 19px; font-variant-numeric: tabular-nums; }
+.mc-linha .v { font-family: var(--font-b); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums; }
 .mc-linha .v.ent { color: var(--pos); }
-.mc-tile .val, .mc-val { font-family: var(--font-px); }
-.mc-tile .val { font-size: 19px; }
+.mc-tile .val, .mc-val { font-family: var(--font-b); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mc-tile .val { font-size: 20px; }
 .btn.primary, .mc-fab { box-shadow: 0 3px 0 #9C7A00; }
 .mc-fab { border-radius: 12px; font-family: var(--font-px); letter-spacing: .02em; }
 .mc-chk { border-radius: 8px; }
@@ -532,7 +539,11 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
     <p class="controls"><button type="button" class="btn small-btn" id="btn-instalar">Instalar no celular</button>
       <button type="button" class="btn small-btn" id="btn-versao">Procurar atualização</button> <span id="versao-msg" class="small" role="status"></span></p>
   </footer>
-  <button type="button" id="mc-fab" class="mc-fab hidden" data-act="pl-nova">+ Nova conta</button>
+  <div id="mc-menu" class="mc-menu hidden" role="menu">
+    <button type="button" role="menuitem" data-act="pl-nova-csv"><b>Subir CSV do cartão</b><span>a fatura do Nubank, exportada no app do banco</span></button>
+    <button type="button" role="menuitem" data-act="pl-nova-mao"><b>Anotar conta à mão</b><span>luz, aluguel, mercado, qualquer despesa</span></button>
+  </div>
+  <button type="button" id="mc-fab" class="mc-fab hidden" data-act="pl-nova" aria-haspopup="menu" aria-controls="mc-menu">+ Nova conta</button>
   <div id="mc-fundo" class="mc-fundo hidden"></div>
   <div id="boas-vindas" class="boas-vindas hidden" role="dialog" aria-modal="true" aria-labelledby="bv-tit">
     <div class="bv-caixa">
@@ -2821,7 +2832,14 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "pl-renda") { PL.abrirRenda = !PL.abrirRenda; desenharMes(); }
     else if (act === "pl-trazer-mc") trazerMinhasContas();
     else if (act === "pl-mc-depois") { lsGravar("fatura-a-dois:mcDepois", "1"); desenharMes(); }
-    else if (act === "pl-nova") abrirFolhaPL(null);
+    else if (act === "pl-nova") { PL.menuNova = !PL.menuNova; $("#mc-menu").classList.toggle("hidden", !PL.menuNova); }
+    else if (act === "pl-nova-mao") { PL.menuNova = false; $("#mc-menu").classList.add("hidden"); abrirFolhaPL(null); }
+    else if (act === "pl-nova-csv") {
+      PL.menuNova = false; $("#mc-menu").classList.add("hidden");
+      $("#inp-file").click(); // abre o seletor de arquivo já, no mesmo toque
+      S.view = "separar"; if (location.hash !== "#separar") location.hash = "separar"; render();
+    }
+    else if (act === "pl-salvar-conta") { CT.levar = true; criarGrupoConta("Minha casa"); }
     else if (act === "pl-ir-conta") { CT.abrir = true; CT.assinatura = ""; carregarConta().then(() => { if (CT.api) acaoConta(() => CT.api.entrarGoogle()); }); }
     else if (act === "mc-fechar") fecharFolhaPL(true);
     else if (act === "mc-forma") { lerFolhaPL(); PL.edit.forma = b.dataset.forma; desenharFolhaPL(); }
@@ -2848,6 +2866,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const el = $("#mes"), fab = $("#mc-fab");
     const naTela = S.view === "mes";
     fab.classList.add("hidden");
+    if (!naTela) { PL.menuNova = false; $("#mc-menu").classList.add("hidden"); }
     if (!naTela) return;
     const tag = (c) => c.cartao ? h("span", { class: "mc-tag", text: "do cartão" }) : temCasa() ? h("span", { class: "mc-tag" + (c.onde === "casa" ? " casa" : " meu"), text: c.onde === "casa" ? "da casa" : "só meu" }) : null;
     const nav = h("div", { class: "mc-mesnav" },
@@ -2975,6 +2994,11 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         mc && !PL.privDocs["config/minhascontas"] && PL.importou === null && !lsLer("fatura-a-dois:mcDepois") ? h("div", { class: "mc-eu" }, h("span", { text: `${mc.n} conta${mc.n === 1 ? "" : "s"} no Minhas contas` }),
           h("button", { type: "button", class: "btn small-btn primary", "data-act": "pl-trazer-mc", text: "Trazer" }),
           h("button", { type: "button", class: "btn small-btn", "data-act": "pl-mc-depois", "aria-label": "Não mostrar mais", text: "×" })) : null,
+        !temCasa() && S.faturas.size && !S.readOnly ? h("div", { class: "card mc-salvar" },
+          h("p", { text: `A divisão do cartão (${S.faturas.size} fatura${S.faturas.size === 1 ? "" : "s"}, pessoas e regras) ainda está só neste celular. Salve na sua conta para não perder nada.` }),
+          h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "pl-salvar-conta", disabled: CT.ocupado, text: CT.ocupado ? "Salvando…" : "Salvar na minha conta" })),
+          CT.erro && textoErroConta(CT.erro) ? h("p", { class: "small txt-erro", text: textoErroConta(CT.erro) }) : null,
+          h("p", { class: "muted small", text: "Cria o grupo da sua casa com tudo dentro. Depois é só convidar quem divide o cartão. Nada é apagado deste celular." + (NV.ativo ? " Se outra pessoa da casa já criou o grupo, peça o convite a ela em vez de criar outro." : "") })) : null,
         tiles, renda, lista, metasCard];
       corpo.unshift(hero);
     }
@@ -3267,6 +3291,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     if (!ev.target.closest("#btn-add")) {
       if (ev.target.closest("#add-menu")) setTimeout(fecharMenuAdd, 0); else fecharMenuAdd();
     }
+    if (PL.menuNova && !ev.target.closest("#mc-menu") && !ev.target.closest("#mc-fab")) { PL.menuNova = false; $("#mc-menu").classList.add("hidden"); }
     const b = ev.target.closest("[data-act]"); if (!b || b.disabled) return;
     const act = b.dataset.act; const fid = b.dataset.fid; const i = Number(b.dataset.i);
     if (act === "dono") {
