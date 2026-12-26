@@ -46,3 +46,9 @@ out = sys.argv[1]
 for px, nome in [(512, "wealth-512.png"), (192, "wealth-192.png"), (180, "wealth-180.png"), (512, "icon-512.png"), (192, "icon-192.png"), (180, "apple-touch-icon.png")]:
     img(px, (14, 13, 10)).save(out + "/" + nome, optimize=True)
 img(512, (14, 13, 10)).save("/tmp/icone/pixel-preview.png")
+# moeda sem fundo para a tela de carregando (96 px, 4 px por quadradinho)
+tr = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+for y in range(N):
+    for x in range(N):
+        if g[y][x]: tr.putpixel((x, y), g[y][x] + (255,))
+tr.resize((N * 4, N * 4), Image.NEAREST).save(out + "/moeda-carregar.png", optimize=True)

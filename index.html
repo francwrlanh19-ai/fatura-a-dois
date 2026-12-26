@@ -12,10 +12,12 @@
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="moeda-192.png">
 <link rel="apple-touch-icon" href="moeda-180.png">
+<link rel="preload" href="fontes/wealth-num.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&family=Jersey+15&display=swap" rel="stylesheet">
 <style>
+@font-face { font-family: "Wealth Num"; src: url("fontes/wealth-num.woff2?v=1") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 /* Layout: uma coluna; resumo por pessoa no topo, "sem dono" logo abaixo como a tarefa do dia. */
 :root {
   /* Preto com amarelo, sem verde (pedido dele em 24/12/2026). Sempre escuro, em qualquer tema do celular. */
@@ -38,7 +40,7 @@
   --font-d: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-b: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-px: "Pixelify Sans", "Bricolage Grotesque", ui-monospace, monospace;
-  --font-num: "Jersey 15", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Wealth Num", "Jersey 15", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --pos: #4ADE80; --neg: #FF6B5E; --gold-2: #FFB020; --gold-3: #FFE27A;
   color-scheme: dark;
 }
@@ -294,10 +296,10 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 .mc-hero { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 12px 14px; border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 0%, rgba(245, 197, 24, .28), rgba(245, 197, 24, .06) 55%, transparent 80%), var(--surface); border: 1px solid #3A3112; }
 .mc-hero-lbl { font-size: 14px; color: var(--muted); }
-.mc-saldo { display: inline-flex; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-num); font-weight: 400; }
-.mc-saldo-rs { font-size: 28px; margin-top: 12px; }
-.mc-saldo-val { font-size: 80px; line-height: .9; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
-.mc-saldo-cent { font-size: 32px; margin-top: 8px; letter-spacing: 0.03em; }
+.mc-saldo { font-synthesis: none; display: inline-flex; align-items: flex-start; gap: 3px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 0; font-family: var(--font-num); font-weight: 400; }
+.mc-saldo-rs { font-size: 22px; margin-top: 10px; }
+.mc-saldo-val { font-size: 66px; line-height: .9; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.mc-saldo-cent { font-size: 26px; margin-top: 4px; letter-spacing: 0; }
 .mc-saldo.pos { color: var(--pos); } .mc-saldo.neg { color: var(--neg); }
 .mc-hero-sub { font-size: 13px; color: var(--muted); }
 .mc-hero .mc-mesnav { width: min(280px, 100%); border-radius: 99px; background: rgba(245, 197, 24, .12); border-color: #4A3C10; margin-top: 4px; }
@@ -307,11 +309,11 @@ h1, .mc-mesnav .mc-mes, .bv-caixa h1 { font-family: var(--font-px); letter-spaci
 button.mc-linha { cursor: pointer; }
 .mc-ic { width: 32px; height: 32px; display: grid; place-items: center; background: #1E1A0E; border: 2px solid #3A3112; font-weight: 800; image-rendering: pixelated; }
 .mc-ic.ent { color: var(--pos); } .mc-ic.sai { color: var(--gold-3); }
-.mc-linha .v { font-family: var(--font-num); font-weight: 400; font-size: 25px; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
+.mc-linha .v { font-family: var(--font-num); font-weight: 400; font-size: 20px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .mc-linha .v.ent { color: var(--pos); }
-.mc-tile .val, .mc-val { font-family: var(--font-num); font-weight: 400; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; }
-.mc-tile .val { font-size: 26px; line-height: 1.1; }
-.mc-val { font-size: 1.3em; line-height: 1.1; }
+.mc-tile .val, .mc-val { font-family: var(--font-num); font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; font-synthesis: none; }
+.mc-tile .val { font-size: 21px; line-height: 1.2; }
+.mc-val { font-size: 1.05em; line-height: 1.2; }
 .btn.primary, .mc-fab { box-shadow: 0 3px 0 #9C7A00; }
 .mc-fab { border-radius: 12px; font-family: var(--font-px); letter-spacing: .02em; }
 .mc-chk { border-radius: 8px; }
@@ -478,6 +480,24 @@ html body[data-view="mes"] .wrap { padding-top: calc(12px + var(--topo)); }
 .mc-campo input[type="date"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; }
 .mc-campo input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 @media (max-width: 360px) { .mc-dupla { grid-template-columns: 1fr; } }
+/* tela de carregando: só a moeda girando, sem texto, até a conta e as contas chegarem */
+.carregando { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 22px; transition: opacity .18s ease; }
+.carregando.sai { opacity: 0; pointer-events: none; }
+.carregando img { width: 96px; height: 96px; image-rendering: pixelated; animation: moeda-gira 1.1s steps(8) infinite; }
+.carregando-pontos { display: flex; gap: 8px; }
+.carregando-pontos i { width: 8px; height: 8px; background: var(--gold); animation: ponto 1.2s steps(1) infinite; }
+.carregando-pontos i:nth-child(2) { animation-delay: .2s; } .carregando-pontos i:nth-child(3) { animation-delay: .4s; }
+@keyframes moeda-gira { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
+@keyframes ponto { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .carregando img { animation: none; } }
+/* foto da conta Google no canto de cima */
+header.top { position: relative; }
+.avatar { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); background: var(--surface); color: var(--gold); padding: 0; overflow: hidden; cursor: pointer; display: grid; place-items: center; font: 700 17px/1 var(--font-px); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.hidden { display: none; }
+header.top:has(.avatar:not(.hidden)) { padding-right: 52px; }
+html body[data-view="mes"] header.top { align-items: center; min-height: 40px; }
+html body[data-view="mes"] header.top h1 { margin: 0; line-height: 40px; }
 </style>
 <script>
   // Celular com "Site para computador" ligado: a página abre com ~980 px e tudo fica minúsculo.
@@ -495,12 +515,14 @@ html body[data-view="mes"] .wrap { padding-top: calc(12px + var(--topo)); }
 <script src="firebase-config.js?v=3"></script>
 </head>
 <body>
+<div id="carregando" class="carregando" role="status" aria-label="Carregando"><img src="moeda-carregar.png?v=1" alt="" width="96" height="96"><span class="carregando-pontos" aria-hidden="true"><i></i><i></i><i></i></span></div>
 <div class="wrap">
   <header class="top">
     <div class="top-left">
       <h1>Wealth</h1>
       <p class="muted small">Anote as despesas do mês e veja quanto sobra.</p>
     </div>
+    <button type="button" id="avatar" class="avatar hidden" data-act="avatar" aria-label="Minha conta"></button>
     <div class="controls">
       <label for="sel-fatura" class="muted small">Fatura</label>
       <select id="sel-fatura" aria-label="Escolher fatura"></select>
@@ -604,6 +626,14 @@ html body[data-view="mes"] .wrap { padding-top: calc(12px + var(--topo)); }
   const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   const fmt = (v) => BRL.format(v || 0);
   const $ = (s) => document.querySelector(s);
+  // tela de carregando: sai quando a conta e as contas estão prontas (ou depois de 8 s, para nunca prender a pessoa)
+  let carregandoFora = false;
+  function tirarCarregando() {
+    if (carregandoFora) return; carregandoFora = true;
+    const el = document.getElementById("carregando"); if (!el) return;
+    (window.requestAnimationFrame || setTimeout)(() => { el.classList.add("sai"); setTimeout(() => el.remove(), 250); });
+  }
+  setTimeout(tirarCarregando, 8000);
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -2353,9 +2383,11 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           if (u && u.uid !== antes) { CT.grupos = null; reiniciarPlanner(); atualizarGrupos(); if (CT.ativo) ligarGrupo(); }
           if (!u) { CT.grupos = null; reiniciarPlanner(); if (CT.parar) { CT.parar(); CT.parar = null; } }
           if (u && CT.convite && !CT.conviteInfo) verConvite();
+          desenharAvatar();
           render();
+          if (!u || S.view !== "mes") tirarCarregando();
         });
-      } catch (e) { CT.falhou = true; CT.erro = "carregar"; }
+      } catch (e) { CT.falhou = true; CT.erro = "carregar"; tirarCarregando(); }
       finally { CT.carregando = false; desenharConta(); }
     })();
     return CT.pronta;
@@ -2622,8 +2654,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
         Object.assign(PL.privDocs, docs);
         if (completo) PL.privPronto = true;
         if (S.view === "mes") desenharMes();
-      }, (e) => { PL.erro = e.code; if (S.view === "mes") desenharMes(); });
-    }, (e) => { PL.erro = e.code; }).finally(() => { PL.carregando = false; if (S.view === "mes") desenharMes(); });
+        if (PL.privPronto) tirarCarregando();
+      }, (e) => { PL.erro = e.code; if (S.view === "mes") desenharMes(); tirarCarregando(); });
+    }, (e) => { PL.erro = e.code; tirarCarregando(); }).finally(() => { PL.carregando = false; if (S.view === "mes") desenharMes(); });
   }
   function reiniciarPlanner() { if (PL.parar) PL.parar(); PL.parar = null; PL.priv = ""; PL.privDocs = {}; PL.privPronto = false; }
   function docsDe(onde) { return onde === "casa" ? (temCasa() ? S.db.exportar() : {}) : PL.privDocs; }
@@ -2713,6 +2746,23 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       else gravarPL(c.onde, "orcamento/pago~" + c.mes + "~" + c.id.replace(/[^A-Za-z0-9_\-.~:@+]/g, "_"), { tipo: "pago", mes: c.mes, conta: c.id });
     } else if (c.antigo) return;
     else { const d = docsDe(c.onde)[c.caminho]; if (d) gravarPL(c.onde, c.caminho, { ...d, pago: !d.pago }); }
+  }
+  // ---- foto da conta Google no canto de cima ----
+  function desenharAvatar() {
+    const el = $("#avatar"); if (!el) return;
+    const u = CT.usuario;
+    if (!u) { el.classList.add("hidden"); fill(el); el.dataset.foto = ""; return; }
+    const ini = (String(u.nome || u.email || "?").trim()[0] || "?").toUpperCase();
+    el.setAttribute("aria-label", "Minha conta" + (u.nome ? ": " + u.nome : ""));
+    if (el.dataset.foto !== (u.foto || "") + "|" + ini) {
+      el.dataset.foto = (u.foto || "") + "|" + ini;
+      if (u.foto && /^https:\/\//.test(u.foto)) {
+        const img = h("img", { referrerpolicy: "no-referrer", alt: "", decoding: "async", src: u.foto });
+        img.addEventListener("error", () => { fill(el, ini); });
+        fill(el, img);
+      } else fill(el, ini);
+    }
+    el.classList.remove("hidden");
   }
   // ---- folha de nova conta / editar ----
   function abrirFolhaPL(c) {
@@ -2850,6 +2900,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const act = b.dataset.act;
     if (act === "pl-mes") { PL.mes = outroMes(PL.mes, Number(b.dataset.k)); PL.abrirRenda = false; desenharMes(); }
     else if (act === "pl-filtro") { PL.filtro = b.dataset.f; desenharMes(); }
+    else if (act === "avatar") { PL.sub = "ajustes"; CT.abrir = true; CT.assinatura = ""; if (location.hash !== "#mes") location.hash = "mes"; else render(); window.scrollTo({ top: 0 }); }
     else if (act === "pl-sub") { PL.sub = b.dataset.s; if (PL.sub === "ajustes") CT.abrir = true; CT.assinatura = ""; render(); window.scrollTo({ top: 0 }); }
     else if (act === "pl-pago") { const c = (PL.lista || []).find((x) => x.chave === b.dataset.k); if (c) alternarPago(c); }
     else if (act === "pl-editar") {
@@ -3568,7 +3619,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       }
     }, () => {});
     if (NV.ativo) iniciarNuvem();
-    if (CT.ligado) carregarConta();
+    if (CT.ligado) carregarConta(); else tirarCarregando();
     if (CT.ativo) {
       window.addEventListener("online", () => { if (CT.erro === "rede") CT.erro = ""; enviarConta(); });
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") enviarConta(); });

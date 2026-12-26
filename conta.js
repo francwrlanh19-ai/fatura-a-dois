@@ -40,10 +40,10 @@ export function criarConta(fb, config) {
 
   return {
     // ---- entrar e sair ----
-    aoMudarUsuario(cb) { return A.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "" } : null)); },
+    aoMudarUsuario(cb) { return A.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "", foto: u.photoURL || "" } : null)); },
     entrarGoogle: () => tentar(() => A.signInWithPopup(auth, new A.GoogleAuthProvider())),
     sair: () => tentar(() => A.signOut(auth)),
-    usuario() { const u = auth.currentUser; return u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "" } : null; },
+    usuario() { const u = auth.currentUser; return u ? { uid: u.uid, nome: u.displayName || "", email: u.email || "", foto: u.photoURL || "" } : null; },
 
     // ---- grupos ----
     async meusGrupos() {

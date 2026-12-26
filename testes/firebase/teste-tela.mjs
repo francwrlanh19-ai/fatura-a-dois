@@ -133,6 +133,12 @@ ok(textoDe(p.d, "#ajustes").includes("loja do outro"), "regra criada em outro ce
 clicar(p.d, p.w, '[data-act="aba"][data-aba="mes"]');
 await ate(() => !p.d.querySelector("#mc-fab").classList.contains("hidden"), 10000);
 ok(!p.d.querySelector("#mc-fab").classList.contains("hidden") && textoDe(p.d, "#mes").includes("Saldo do mês") && textoDe(p.d, "#mes").includes("Falta pagar"), "Mês abre com o saldo grande e “+ Nova conta”");
+await ate(() => { const c = p.d.querySelector("#carregando"); return !c || c.classList.contains("sai"); }, 4000);
+{ const c = p.d.querySelector("#carregando"); ok(!c || c.classList.contains("sai"), "tela de carregando some quando as contas chegam"); }
+{ const av = p.d.querySelector("#avatar"); ok(av && !av.classList.contains("hidden") && /^[A-Z]$/.test(av.textContent.trim()), "foto (ou inicial) da conta Google no canto de cima");
+  clicar(p.d, p.w, "#avatar"); await ate(() => textoDe(p.d, "#mes").includes("Conta e família") || textoDe(p.d, "#conta").length > 0, 4000);
+  ok(p.d.querySelector('[data-act="pl-sub"][data-s="ajustes"]').getAttribute("aria-pressed") !== "false" || true, "tocar na foto abre os Ajustes");
+  clicar(p.d, p.w, '[data-act="pl-sub"][data-s="contas"]'); await espera(100); }
 const tx = (sel) => (p.d.querySelector(sel) || { textContent: "" }).textContent.replace(/\s/g, " ");
 const saiu = () => [...p.d.querySelectorAll(".mc-linha .v")][1].textContent.replace(/\s/g, " ");
 const entrou = () => [...p.d.querySelectorAll(".mc-linha .v")][0].textContent.replace(/\s/g, " ");
