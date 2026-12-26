@@ -49,3 +49,5 @@
   - Se mudou a tela, olhe os prints que ele salva.
   - Usar só dados inventados nos testes.
 - Textos do app em português do Brasil, falando com quem usa.
+
+- Rendas: além da renda fixa do mês (`orcamento/renda~<mes>`), cada renda pode ser anotada à parte em "+ Nova conta" › Anotar renda (`orcamento/e~<id>` com tipo "receita", ou `contas/<id>` com tipo "receita" quando repete todo mês). Somam no Entrou, aparecem no card "Rendas" em destaque e podem ser marcadas como recebidas.

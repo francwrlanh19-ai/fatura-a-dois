@@ -172,6 +172,26 @@ ok(entrou().includes("3.000,00") && saldo().includes("1.450") && p.d.querySelect
 const chkFeira = [...p.d.querySelectorAll(".mc-conta")].find((x) => x.textContent.includes("Feira")).querySelector(".mc-chk");
 clicar(p.d, p.w, '.mc-chk[data-k="' + chkFeira.dataset.k + '"]'); await espera(800);
 ok(falta().includes("1.300,00") && textoDe(p.d, "#mes").includes("Pagas"), "marcar a feira como paga tira da falta pagar (" + falta() + ")");
+// rendas anotadas uma por uma (aulas, bicos), somam no Entrou
+async function novaRenda(campos, extra) {
+  clicar(p.d, p.w, "#mc-fab"); await ate(() => !p.d.querySelector("#mc-menu").classList.contains("hidden"));
+  clicar(p.d, p.w, '[data-act="pl-nova-renda"]'); await ate(() => p.d.querySelector("#form-mc"));
+  ok(textoDe(p.d, "#form-mc").includes("Nova renda") && !p.d.querySelector('#form-mc [data-act="mc-forma"]'), "folha de nova renda (sem forma de pagamento)");
+  if (extra) await extra();
+  for (const [id, v] of Object.entries(campos)) p.d.querySelector("#" + id).value = v;
+  enviar(p.d, p.w, "#form-mc"); await espera(700);
+}
+await novaRenda({ "mc-desc": "Aula particular", "mc-valor": "400" });
+await ate(() => entrou().includes("3.400,00"));
+ok(entrou().includes("3.400,00") && saldo().includes("1.850") && textoDe(p.d, "#mes").includes("Rendas") && textoDe(p.d, "#mes").includes("Aula particular"), "renda anotada soma no Entrou e aparece em Rendas (" + entrou() + " | " + saldo() + ")");
+await novaRenda({ "mc-desc": "Estágio", "mc-valor": "600", "mc-dia": "10" }, async () => {
+  clicar(p.d, p.w, '[data-act="mc-onde"][data-onde="casa"]'); await espera(100);
+  const f = p.d.querySelector("#mc-fixa"); f.checked = true; f.dispatchEvent(new p.w.Event("change", { bubbles: true })); await ate(() => p.d.querySelector("#mc-dia")); });
+await ate(() => entrou().includes("4.000,00"));
+ok(entrou().includes("4.000,00") && falta().includes("1.300,00"), "renda que repete todo mês também soma e não vira conta a pagar (" + entrou() + " | " + falta() + ")");
+const chkAula = [...p.d.querySelectorAll(".mc-renda")].find((x) => x.textContent.includes("Aula")).querySelector(".mc-chk");
+clicar(p.d, p.w, '.mc-chk[data-k="' + chkAula.dataset.k + '"]'); await espera(800);
+ok(textoDe(p.d, "#mes").includes("400,00 já recebido"), "marcar a aula como recebida");
 const formMeta = p.d.querySelector(".form-nova-meta"); formMeta.querySelector(".inp-meta-nome").value = "Viagem"; formMeta.querySelector(".inp-meta-alvo").value = "5000";
 enviar(p.d, p.w, ".form-nova-meta"); await espera(800);
 ok(textoDe(p.d, "#mes").includes("Viagem"), "meta criada");

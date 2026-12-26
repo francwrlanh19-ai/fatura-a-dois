@@ -490,6 +490,12 @@ html body[data-view="mes"] .wrap { padding-top: calc(12px + var(--topo)); }
 @keyframes moeda-gira { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.12); } }
 @keyframes ponto { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .carregando img { animation: none; } }
+/* rendas: lista em destaque, valores verdes */
+.mc-rendas { border-color: color-mix(in srgb, var(--pos) 45%, var(--line)); background: color-mix(in srgb, var(--pos) 6%, var(--surface)); }
+.mc-rendas .mc-grupo-tit .num { color: var(--pos); font-family: var(--font-num); font-size: 18px; }
+.mc-val.ent { color: var(--pos); }
+.mc-renda.recebida .mc-desc { color: var(--muted); }
+.mc-renda .mc-chk[aria-pressed="true"] { background: var(--pos); border-color: var(--pos); color: #0b1a10; }
 /* foto da conta Google no canto de cima */
 header.top { position: relative; }
 .avatar { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); background: var(--surface); color: var(--gold); padding: 0; overflow: hidden; cursor: pointer; display: grid; place-items: center; font: 700 17px/1 var(--font-px); }
@@ -591,6 +597,7 @@ html body[data-view="mes"] header.top h1 { margin: 0; line-height: 40px; }
   <div id="mc-menu" class="mc-menu hidden" role="menu">
     <button type="button" role="menuitem" data-act="pl-nova-csv"><b>Subir CSV do cartão</b><span>a fatura do Nubank, exportada no app do banco</span></button>
     <button type="button" role="menuitem" data-act="pl-nova-mao"><b>Anotar conta à mão</b><span>luz, aluguel, mercado, qualquer despesa</span></button>
+    <button type="button" role="menuitem" data-act="pl-nova-renda"><b>Anotar renda</b><span>salário, aulas, bicos, qualquer dinheiro que entra</span></button>
   </div>
   <button type="button" id="mc-fab" class="mc-fab hidden" data-act="pl-nova" aria-haspopup="menu" aria-controls="mc-menu">+ Nova conta</button>
   <div id="mc-fundo" class="mc-fundo hidden"></div>
@@ -2620,13 +2627,16 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   //   orcamento/c~<id>             { tipo: "conta", mes: "AAAA-MM", data, desc, cat, forma, valor, obs, pago }   conta do mês
   //   contas/<id>                  { desc, valor, dia, cat, forma, desde: "AAAA-MM" }                          conta que se repete todo mês
   //   orcamento/pago~<mes>~<id>    { tipo: "pago", mes, conta }   "já paga" da conta que se repete e da parte do cartão
-  //   orcamento/renda~<mes>        { tipo: "renda", mes, valor, guardado }
+  //   orcamento/renda~<mes>        { tipo: "renda", mes, valor, guardado }   renda fixa do mês e quanto guardou
+  //   orcamento/e~<id>             { tipo: "receita", mes, data, desc, cat, valor, obs, recebido }   cada renda anotada (aulas, bicos…)
+  //   contas/<id> com tipo "receita" { tipo, desc, valor, dia, cat, desde }   renda que se repete todo mês ("recebida" usa orcamento/pago~)
   //   metas/<id>                   { nome, alvo, guardado }
   //   config/eu (no Só meu)        { porGrupo: { gid: pid } }   quem a pessoa é na fatura do cartão
   // Versões anteriores gravaram orcamento/l~<id> com tipo "gasto" (lido como conta paga) ou "entrada" (somado à renda).
   const K_EU = "fatura-a-dois:eu";
   const CATS_PL = ["Casa", "Supermercado", "Comida fora", "Saúde", "Transporte", "Carro", "Escola e família", "Igreja e doações", "Atividades", "Cartão de crédito", "Empréstimos", "Vestuário e beleza", "Lazer", "Assinaturas", "Outros"];
   const FORMAS_PL = ["Pix", "Crédito", "Débito", "Dinheiro", "Boleto"];
+  const CATS_RENDA = ["Salário", "Aulas", "Estágio", "Freela e bicos", "Vendas", "Presente", "Reembolso", "Outros"];
   const MESES_C = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
   const mesDe = (dt) => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
   const PL = { mes: mesDe(new Date()), filtro: "tudo", sub: "contas", priv: "", privDocs: {}, privPronto: false, parar: null, carregando: false, erro: "",
@@ -2661,18 +2671,19 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   function reiniciarPlanner() { if (PL.parar) PL.parar(); PL.parar = null; PL.priv = ""; PL.privDocs = {}; PL.privPronto = false; }
   function docsDe(onde) { return onde === "casa" ? (temCasa() ? S.db.exportar() : {}) : PL.privDocs; }
   function itensDe(onde, mes) {
-    const o = { contas: [], metas: [], renda: null, guardado: 0, rendaDoc: null };
-    const pagas = new Map(), fixas = [];
+    const o = { contas: [], rendas: [], metas: [], renda: null, guardado: 0, rendaDoc: null };
+    const pagas = new Map(), fixas = [], fixasRenda = [];
     for (const [k, v] of Object.entries(docsDe(onde))) {
       const col = k.split("/")[0], id = k.slice(col.length + 1);
       if (!v || typeof v !== "object") continue;
       if (col === "orcamento") {
         if (v.tipo === "conta" && v.mes === mes) o.contas.push({ ...v, id, onde, caminho: k, cat: v.cat || "Outros" });
+        else if (v.tipo === "receita" && v.mes === mes) o.rendas.push({ ...v, id, onde, caminho: k, renda: true, cat: v.cat || "Outros", valor: Number(v.valor) || 0, pago: !!v.recebido });
         else if (v.tipo === "gasto" && v.mes === mes) o.contas.push({ id, onde, caminho: k, mes, data: "", desc: v.nome || "Gasto", cat: v.categoria || "Outros", forma: "", valor: Number(v.valor) || 0, obs: "", pago: true, antigo: true });
         else if (v.tipo === "entrada" && v.mes === mes) o.renda = r2((o.renda || 0) + (Number(v.valor) || 0));
         else if (v.tipo === "renda" && v.mes === mes) { if (typeof v.valor === "number") o.renda = r2((o.renda || 0) + v.valor); o.guardado = r2(o.guardado + (Number(v.guardado) || 0)); o.rendaDoc = { ...v, caminho: k }; }
         else if (v.tipo === "pago" && v.mes === mes) pagas.set(String(v.conta), k);
-      } else if (col === "contas") { if (!v.desde || v.desde <= mes) fixas.push({ ...v, id, caminho: k }); }
+      } else if (col === "contas") { if (!v.desde || v.desde <= mes) (v.tipo === "receita" ? fixasRenda : fixas).push({ ...v, id, caminho: k }); }
       else if (col === "metas") o.metas.push({ ...v, id, onde, caminho: k });
     }
     for (const f of fixas) {
@@ -2681,6 +2692,13 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       o.contas.push({ id: f.id, onde, caminho: f.caminho, fixa: true, mes, data: `${mes}-${String(dia).padStart(2, "0")}`, desc: f.desc || f.nome || "Conta", cat: f.cat || f.categoria || "Outros",
         forma: f.forma || "", valor: Number(f.valor) || 0, obs: "todo mês", pago: pagas.has(f.id), pagoDoc: pagas.get(f.id) || "" });
     }
+    for (const f of fixasRenda) {
+      const [y, m] = mes.split("-").map(Number), ult = new Date(y, m, 0).getDate();
+      const dia = Math.min(ult, Math.max(1, Number(f.dia) || 1));
+      o.rendas.push({ id: f.id, onde, caminho: f.caminho, fixa: true, renda: true, mes, data: `${mes}-${String(dia).padStart(2, "0")}`, desc: f.desc || "Renda", cat: f.cat || "Outros",
+        valor: Number(f.valor) || 0, obs: "todo mês", pago: pagas.has(f.id), pagoDoc: pagas.get(f.id) || "" });
+    }
+    if (o.rendas.length) o.renda = r2((o.renda || 0) + o.rendas.reduce((a, x) => a + x.valor, 0));
     o.pagas = pagas;
     return o;
   }
@@ -2726,10 +2744,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
   }
   function espacos() { return PL.filtro === "meu" || !temCasa() ? ["meu"] : PL.filtro === "casa" ? ["casa"] : ["meu", "casa"]; }
   function mesTotais(mes) {
-    const it = { contas: [], metas: [], renda: null, guardado: 0 };
+    const it = { contas: [], rendas: [], metas: [], renda: null, guardado: 0 };
     for (const e of espacos()) {
       const x = itensDe(e, mes);
-      it.contas.push(...x.contas); it.metas.push(...x.metas);
+      it.contas.push(...x.contas); it.rendas.push(...x.rendas); it.metas.push(...x.metas);
       if (x.renda !== null) it.renda = r2((it.renda || 0) + x.renda);
       it.guardado = r2(it.guardado + x.guardado);
       if (e === "meu") it.contas.push(...contasDoCartao(mes, x.pagas));
@@ -2737,7 +2755,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     let total = 0, pago = 0, credito = 0;
     for (const c of it.contas) { total += c.valor; if (c.pago) pago += c.valor; if (norm(c.forma) === "credito") credito += c.valor; }
     total = r2(total); pago = r2(pago); credito = r2(credito);
-    return { ...it, total, pago, falta: r2(total - pago), credito, saldo: it.renda === null ? null : r2(it.renda - total - it.guardado), n: it.contas.length };
+    const rendasTot = r2(it.rendas.reduce((a, x) => a + x.valor, 0)), recebido = r2(it.rendas.reduce((a, x) => a + (x.pago ? x.valor : 0), 0));
+    return { ...it, rendasTot, recebido, total, pago, falta: r2(total - pago), credito, saldo: it.renda === null ? null : r2(it.renda - total - it.guardado), n: it.contas.length };
   }
   const ordenarContas = (cs) => cs.slice().sort((a, b) => (a.data || "9999") < (b.data || "9999") ? -1 : (a.data || "9999") > (b.data || "9999") ? 1 : String(a.desc).localeCompare(String(b.desc), "pt-BR"));
   function alternarPago(c) {
@@ -2745,7 +2764,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       if (c.pagoDoc) gravarPL(c.onde, c.pagoDoc, null);
       else gravarPL(c.onde, "orcamento/pago~" + c.mes + "~" + c.id.replace(/[^A-Za-z0-9_\-.~:@+]/g, "_"), { tipo: "pago", mes: c.mes, conta: c.id });
     } else if (c.antigo) return;
-    else { const d = docsDe(c.onde)[c.caminho]; if (d) gravarPL(c.onde, c.caminho, { ...d, pago: !d.pago }); }
+    else { const d = docsDe(c.onde)[c.caminho]; if (d) gravarPL(c.onde, c.caminho, d.tipo === "receita" ? { ...d, recebido: !d.recebido } : { ...d, pago: !d.pago }); }
   }
   // ---- foto da conta Google no canto de cima ----
   function desenharAvatar() {
@@ -2765,9 +2784,9 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     el.classList.remove("hidden");
   }
   // ---- folha de nova conta / editar ----
-  function abrirFolhaPL(c) {
+  function abrirFolhaPL(c, tipo) {
     const hoje = hojeISO();
-    PL.edit = c ? { ...c } : { id: null, data: hoje.slice(0, 7) === PL.mes ? hoje : "", desc: "", cat: "", forma: "Pix", valor: null, obs: "", pago: false, fixa: false, onde: PL.filtro === "casa" && temCasa() ? "casa" : "meu" };
+    PL.edit = c ? { ...c, tipo: c.renda ? "renda" : "" } : { tipo: tipo || "", id: null, data: hoje.slice(0, 7) === PL.mes ? hoje : "", desc: "", cat: "", forma: "Pix", valor: null, obs: "", pago: false, fixa: false, onde: PL.filtro === "casa" && temCasa() ? "casa" : "meu" };
     desenharFolhaPL();
     try { history.pushState({ ...(history.state || {}), folhaPL: true }, ""); } catch (_) { /* ignora */ }
   }
@@ -2780,32 +2799,33 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const fundo = $("#mc-fundo");
     const e = PL.edit;
     if (!e) { fundo.classList.add("hidden"); fill(fundo); document.body.style.overflow = ""; return; }
-    const cats = [...new Set([...CATS_PL, ...(e.cat ? [e.cat] : [])])];
+    const ren = e.tipo === "renda";
+    const cats = [...new Set([...(ren ? CATS_RENDA : CATS_PL), ...(e.cat ? [e.cat] : [])])];
     const editando = !!e.id;
     const corpoAntes = fundo.querySelector(".mc-folha-corpo"), rolagem = corpoAntes ? corpoAntes.scrollTop : 0;
     fill(fundo, h("form", { class: "mc-folha", id: "form-mc", role: "dialog", "aria-modal": "true", "aria-labelledby": "mc-tit", novalidate: true },
-      h("div", { class: "mc-grupo-tit mc-folha-cab" }, h("h2", { id: "mc-tit", text: editando ? "Editar conta" : "Nova conta" }),
+      h("div", { class: "mc-grupo-tit mc-folha-cab" }, h("h2", { id: "mc-tit", text: ren ? (editando ? "Editar renda" : "Nova renda") : (editando ? "Editar conta" : "Nova conta") }),
         h("button", { type: "button", class: "btn small-btn", "data-act": "mc-fechar", text: "Cancelar" })),
       h("div", { class: "mc-folha-corpo" },
-      h("label", { class: "mc-campo" }, h("span", { text: "O que é" }), h("input", { type: "text", id: "mc-desc", value: e.desc, placeholder: "Ex.: Conta de luz", autocomplete: "off", maxlength: 120 })),
+      h("label", { class: "mc-campo" }, h("span", { text: ren ? "De onde vem" : "O que é" }), h("input", { type: "text", id: "mc-desc", value: e.desc, placeholder: ren ? "Ex.: Aula particular" : "Ex.: Conta de luz", autocomplete: "off", maxlength: 120 })),
       h("div", { class: "mc-dupla" },
         h("label", { class: "mc-campo" }, h("span", { text: "Valor (R$)" }), h("input", { type: "text", id: "mc-valor", inputmode: "decimal", value: campoValor(e.valor), placeholder: "0,00", autocomplete: "off" })),
-        h("label", { class: "mc-campo" }, h("span", { text: e.fixa ? "Dia que vence" : "Dia (vencimento)" }),
+        h("label", { class: "mc-campo" }, h("span", { text: ren ? (e.fixa ? "Dia que recebe" : "Dia (recebe)") : e.fixa ? "Dia que vence" : "Dia (vencimento)" }),
           e.fixa ? h("input", { type: "number", id: "mc-dia", min: 1, max: 31, value: e.data ? Number(e.data.slice(8, 10)) : "", placeholder: "10" })
             : h("input", { type: "date", id: "mc-data", value: e.data || "" }))),
       h("label", { class: "mc-campo" }, h("span", { text: "Categoria" }),
         h("select", { id: "mc-cat" }, h("option", { value: "", text: "Escolha…" }), cats.map((x) => h("option", { value: x, selected: x === e.cat, text: x })))),
-      h("div", { class: "mc-campo" }, h("span", { text: "Como pagou (ou vai pagar)" }),
+      ren ? null : h("div", { class: "mc-campo" }, h("span", { text: "Como pagou (ou vai pagar)" }),
         h("div", { class: "mc-formas" }, FORMAS_PL.map((x) => h("button", { type: "button", "data-act": "mc-forma", "data-forma": x, "aria-pressed": String(norm(e.forma) === norm(x)), text: x })))),
       temCasa() && !editando ? h("div", { class: "mc-campo" }, h("span", { text: "Quem vê" }),
         h("div", { class: "mc-formas" }, [["meu", "Só eu"], ["casa", "A casa (" + (CT.nomeGrupo || "grupo") + ")"]].map(([v, t]) =>
           h("button", { type: "button", "data-act": "mc-onde", "data-onde": v, "aria-pressed": String(e.onde === v), text: t })))) : null,
       !editando ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-fixa", checked: e.fixa }), "Repete todo mês") : null,
-      !e.fixa ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-pago", checked: e.pago }), "Já está paga") : null,
+      !e.fixa ? h("label", { class: "mc-toggle" }, h("input", { type: "checkbox", id: "mc-pago", checked: e.pago }), ren ? "Já recebi" : "Já está paga") : null,
       !e.fixa ? h("label", { class: "mc-campo" }, h("span", { text: "Observações (opcional)" }), h("textarea", { id: "mc-obs", maxlength: 300, rows: 3 }, e.obs || "")) : null,
       h("p", { class: "small txt-erro hidden", id: "mc-erro" })),
       h("div", { class: "mc-acoes" },
-        h("button", { type: "submit", class: "btn primary", text: editando ? "Salvar" : "Adicionar conta" }),
+        h("button", { type: "submit", class: "btn primary", text: editando ? "Salvar" : ren ? "Adicionar renda" : "Adicionar conta" }),
         editando ? h("button", { type: "button", class: "btn perigo", "data-act": "mc-apagar", text: PL.apagando ? "Toque de novo para apagar" : "Apagar" }) : null)));
     fundo.classList.remove("hidden"); document.body.style.overflow = "hidden";
     const corpo = fundo.querySelector(".mc-folha-corpo"); if (corpo && rolagem) corpo.scrollTop = rolagem;
@@ -2825,10 +2845,17 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     const e = PL.edit; if (!e) return;
     const erro = (t) => { const el = $("#mc-erro"); el.textContent = t; el.classList.remove("hidden"); };
     const desc = String(e.desc || "").trim().slice(0, 120);
-    if (!desc) return erro("Escreva o que é a conta.");
+    const ren = e.tipo === "renda";
+    if (!desc) return erro(ren ? "Escreva de onde vem a renda." : "Escreva o que é a conta.");
     if (!(e.valor > 0)) return erro("Coloque o valor, por exemplo 150,00.");
     const onde = e.onde === "casa" && temCasa() ? "casa" : "meu";
-    if (e.fixa) {
+    if (ren && e.fixa) {
+      const dia = e.data ? Number(e.data.slice(8, 10)) : 5;
+      const ant = e.id ? docsDe(onde)[e.caminho] : null;
+      gravarPL(onde, e.caminho || "contas/" + idNovo(), { tipo: "receita", desc, valor: e.valor, dia, cat: e.cat || "Outros", desde: (ant && ant.desde) || PL.mes });
+    } else if (ren) {
+      gravarPL(onde, e.caminho || "orcamento/e~" + idNovo(), { tipo: "receita", mes: PL.mes, data: e.data || "", desc, cat: e.cat || "Outros", valor: e.valor, obs: String(e.obs || "").trim().slice(0, 300), recebido: !!e.pago });
+    } else if (e.fixa) {
       const dia = e.data ? Number(e.data.slice(8, 10)) : 10;
       const ant = e.id ? docsDe(onde)[e.caminho] : null;
       gravarPL(onde, e.caminho || "contas/" + idNovo(), { desc, valor: e.valor, dia, cat: e.cat || "Outros", forma: e.forma || "", desde: (ant && ant.desde) || PL.mes });
@@ -2837,7 +2864,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     }
     const novo = !e.id;
     fecharFolhaPL(true);
-    if (novo) { PL.aviso = `“${desc}” anotada.`; desenharMes(); setTimeout(() => { PL.aviso = ""; desenharMes(); }, 3000); }
+    if (novo) { PL.aviso = ren ? `Renda “${desc}” anotada.` : `“${desc}” anotada.`; desenharMes(); setTimeout(() => { PL.aviso = ""; desenharMes(); }, 3000); }
   }
   // ---- trazer as contas do app Minhas contas guardadas neste celular ----
   function dadosMinhasContas() {
@@ -2915,6 +2942,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     else if (act === "pl-mc-depois") { lsGravar("fatura-a-dois:mcDepois", "1"); desenharMes(); }
     else if (act === "pl-nova") { PL.menuNova = !PL.menuNova; $("#mc-menu").classList.toggle("hidden", !PL.menuNova); }
     else if (act === "pl-nova-mao") { PL.menuNova = false; $("#mc-menu").classList.add("hidden"); abrirFolhaPL(null); }
+    else if (act === "pl-nova-renda") { PL.menuNova = false; $("#mc-menu").classList.add("hidden"); abrirFolhaPL(null, "renda"); }
     else if (act === "pl-nova-csv") {
       PL.menuNova = false; $("#mc-menu").classList.add("hidden");
       $("#inp-file").click(); // abre o seletor de arquivo já, no mesmo toque
@@ -2971,7 +2999,8 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
     fab.classList.remove("hidden");
     const t = mesTotais(PL.mes), hoje = hojeISO();
     t.contas.forEach((c) => { c.chave = c.onde + "|" + (c.caminho || c.id); });
-    PL.lista = t.contas;
+    t.rendas.forEach((c) => { c.chave = "r|" + c.onde + "|" + (c.caminho || c.id); });
+    PL.lista = [...t.contas, ...t.rendas];
     const pend = ordenarContas(t.contas.filter((c) => !c.pago)), pagas = ordenarContas(t.contas.filter((c) => c.pago));
     const filtro = temCasa() ? h("div", { class: "mc-formas mc-filtro" }, [["tudo", "Tudo"], ["meu", "Só meu"], ["casa", "Da casa"]].map(([f, n]) =>
       h("button", { type: "button", "data-act": "pl-filtro", "data-f": f, "aria-pressed": String(PL.filtro === f), text: n }))) : null;
@@ -3051,11 +3080,19 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
       const renda = PL.abrirRenda || (t.renda === null && t.n > 0) ? h("div", { class: "card" },
         h("div", { class: "mc-grupo-tit" }, h("h2", { text: "Renda e quanto guardou" }), temCasa() ? h("span", { class: "muted small", text: ondeRenda === "casa" ? "da casa" : "só sua" }) : null),
         h("form", { class: "mc-dupla form-renda", "data-onde": ondeRenda },
-          h("label", { class: "mc-campo" }, h("span", { text: ondeRenda === "casa" ? "Renda da casa" : "Sua renda" }), h("input", { type: "text", class: "inp-renda", inputmode: "decimal", value: rDoc ? campoValor(rDoc.valor) : "", placeholder: "0,00" })),
+          h("label", { class: "mc-campo" }, h("span", { text: ondeRenda === "casa" ? "Renda fixa da casa" : "Renda fixa (salário)" }), h("input", { type: "text", class: "inp-renda", inputmode: "decimal", value: rDoc ? campoValor(rDoc.valor) : "", placeholder: "0,00" })),
           h("label", { class: "mc-campo" }, h("span", { text: "Quanto guardou" }), h("input", { type: "text", class: "inp-guardado", inputmode: "decimal", value: rDoc && rDoc.guardado ? campoValor(rDoc.guardado) : "", placeholder: "0,00" })),
-          h("button", { type: "submit", class: "btn primary", style: "grid-column:1/-1", text: "Salvar" }))) : null;
+          h("button", { type: "submit", class: "btn primary", style: "grid-column:1/-1", text: "Salvar" })),
+        h("p", { class: "muted small", text: "Rendas que variam (aulas, bicos), anote uma por uma em “+ Nova conta” › Anotar renda. Elas somam no Entrou." })) : null;
       const item = (c) => {
         let quando = c.data ? `dia ${diaMesBR(c.data)}` : "sem data", cls = null;
+        if (c.renda) return h("li", { class: "mc-conta mc-renda" + (c.pago ? " recebida" : "") },
+          h("button", { type: "button", class: "mc-chk", "data-act": "pl-pago", "data-k": c.chave, "aria-pressed": String(!!c.pago),
+            "aria-label": (c.pago ? "Desmarcar como recebida: " : "Marcar como recebida: ") + c.desc, text: "✓" }),
+          h("button", { type: "button", class: "mc-info", "data-act": "pl-editar", "data-k": c.chave, "aria-label": `Editar ${c.desc}` },
+            h("span", { class: "mc-desc", text: c.desc }),
+            h("span", { class: "mc-meta-l" }, (c.pago ? "recebida" : c.data ? `recebe ${diaMesBR(c.data)}` : "a receber") + ` · ${c.cat}${c.obs ? " · " + c.obs : ""}`, tag(c))),
+          h("span", { class: "mc-val ent", text: "+" + fmt(c.valor) }));
         if (!c.pago && c.data) { if (c.data < hoje) { quando = `venceu ${diaMesBR(c.data)}`; cls = "atraso"; } else if (c.data === hoje) { quando = "vence hoje"; cls = "hoje"; } }
         return h("li", { class: "mc-conta" + (c.pago ? " paga" : "") },
           h("button", { type: "button", class: "mc-chk", "data-act": "pl-pago", "data-k": c.chave, "aria-pressed": String(!!c.pago), disabled: c.antigo ? true : null,
@@ -3065,6 +3102,10 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
             h("span", { class: "mc-meta-l" }, h("span", { class: cls, text: quando }), ` · ${c.cat}${c.forma ? " · " + c.forma : ""}${c.obs ? " · " + c.obs : ""}`, tag(c))),
           h("span", { class: "mc-val", text: fmt(c.valor) }));
       };
+      const rendasCard = t.rendas.length ? h("div", { class: "card mc-rendas" },
+        h("div", { class: "mc-grupo-tit" }, h("h2", { text: "Rendas" }), h("span", { class: "muted small num", text: "+" + fmt(t.rendasTot) })),
+        h("ul", { class: "mc-lista" }, ordenarContas(t.rendas).map(item)),
+        h("p", { class: "muted small", text: t.recebido < t.rendasTot - 0.004 ? `${fmt(t.recebido)} já recebido · falta receber ${fmt(r2(t.rendasTot - t.recebido))}` : "Tudo recebido neste mês." })) : null;
       const lista = !t.n ? h("div", { class: "card" }, h("h2", { text: `Nenhuma conta em ${nomeMes(PL.mes)}` }), h("p", { class: "muted", text: "Toque em “+ Nova conta” para anotar a primeira." }))
         : h("div", { class: "card" },
           pend.length ? [h("div", { class: "mc-grupo-tit" }, h("h2", { text: "A pagar" }), h("span", { class: "muted small num", text: fmt(t.falta) })), h("ul", { class: "mc-lista" }, pend.map(item))] : h("p", { class: "muted", text: "Tudo pago neste mês. 🎉" }),
@@ -3080,7 +3121,7 @@ Responda só com um array JSON, um objeto por compra, por exemplo [{"i": 12, "do
           h("div", { class: "controls" }, h("button", { type: "button", class: "btn primary", "data-act": "pl-salvar-conta", disabled: CT.ocupado, text: CT.ocupado ? "Salvando…" : "Salvar na minha conta" })),
           CT.erro && textoErroConta(CT.erro) ? h("p", { class: "small txt-erro", text: textoErroConta(CT.erro) }) : null,
           h("p", { class: "muted small", text: "Cria o grupo da sua casa com tudo dentro. Depois é só convidar quem divide o cartão. Nada é apagado deste celular." + (NV.ativo ? " Se outra pessoa da casa já criou o grupo, peça o convite a ela em vez de criar outro." : "") })) : null,
-        tiles, renda, lista, metasCard];
+        tiles, renda, rendasCard, lista, metasCard];
       corpo.unshift(hero);
     }
     const heroTopo = PL.sub === "contas" && corpo[0] && corpo[0].classList && corpo[0].classList.contains("mc-hero") ? corpo.shift() : null;
